@@ -1,6 +1,6 @@
 /**
  * 프로젝트 목록(/projects/)과 상세(/projects/<slug>/)
- * 목록은 홈과 같은 플랫한 줄. 상세는 큰 그림 → 이름·한 줄 → 만든 이유·동작 방식 → 쓴 기술 → 다른 프로젝트
+ * 목록은 홈과 같은 플랫한 줄. 상세는 큰 그림 → 이름·한 줄 → 만든 이유·동작 방식 → 사용된 기술 → 다른 프로젝트
  * (상세는 나중에 애플 서비스 소개 페이지처럼 크게 다시 만들 예정)
  */
 import { Icon } from '../components/Chrome';
@@ -93,7 +93,7 @@ export function ProjectPage({ slug }: { slug: string }) {
         <Prose title="만든 이유" paras={p.why} />
         <Prose title="동작 방식" paras={p.how} />
         <section className="detail-sec" data-reveal>
-          <h2>쓴 기술</h2>
+          <h2>사용된 기술</h2>
           <ul className="chips">
             {p.stack.map((s) => (
               <li key={s}>{s}</li>
