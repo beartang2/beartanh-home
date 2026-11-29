@@ -1,0 +1,80 @@
+/**
+ * 목록 한 줄: 프로젝트(그림 · 이름 · 한 줄 · 상태 · 날짜)와 글(날짜 · 글쓴이 · 제목 · 요약)
+ * 카드 대신 가는 선으로만 나눠서 본문을 플랫하게. 줄 전체가 링크
+ */
+import { projectPath, statusLabel, type Project } from '../data/projects';
+import { AI_AUTHOR, asset } from '../data/site';
+import { newsDateLabel, newsPath, type NewsMeta } from '../news/types';
+import { BearMark, Icon } from './Chrome';
+
+export function ProjectThumb({ p, large = false }: { p: Project; large?: boolean }) {
+  return (
+    <span className={large ? 'thumb thumb--large' : 'thumb'} style={{ background: p.tint }}>
+      {p.image ? (
+        <img src={asset(p.image)} alt="" loading={large ? 'eager' : 'lazy'} decoding="async" width={1200} height={630} />
+      ) : p.mark === 'bear' ? (
+        <BearMark size={large ? 120 : 48} />
+      ) : (
+        <span className="thumb-mark">
+          <Icon.gamepad />
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function StatusDot({ p }: { p: Project }) {
+  return (
+    <span className={`status status--${p.status}`}>
+      <i className="dot" aria-hidden="true" />
+      {statusLabel[p.status]}
+    </span>
+  );
+}
+
+export function ProjectRow({ p, headingLevel = 3 }: { p: Project; headingLevel?: 2 | 3 }) {
+  const H = headingLevel === 2 ? 'h2' : 'h3';
+  return (
+    <a className="row project-row" href={projectPath(p)}>
+      <ProjectThumb p={p} />
+      <span className="row-main">
+        <H className="row-title">{p.title}</H>
+        <span className="row-sub">{p.tagline}</span>
+      </span>
+      <StatusDot p={p} />
+      <span className="row-date mono">{p.date}</span>
+      <span className="row-arrow">
+        <Icon.arrowUpRight />
+      </span>
+    </a>
+  );
+}
+
+export function AuthorLabel({ author }: { author: string }) {
+  return (
+    <>
+      {author}
+      {author === AI_AUTHOR && <span className="ai-badge">AI 비서</span>}
+    </>
+  );
+}
+
+export function PostRow({ n, headingLevel = 3 }: { n: NewsMeta; headingLevel?: 2 | 3 }) {
+  const H = headingLevel === 2 ? 'h2' : 'h3';
+  return (
+    <a className="row post-row" href={newsPath(n)}>
+      <span className="post-meta">
+        <time className="mono" dateTime={n.date}>
+          {newsDateLabel(n.date)}
+        </time>{' '}
+        · <AuthorLabel author={n.author} />
+      </span>
+      <H className="row-title">{n.title}</H>
+      <span className="row-sub">{n.summary}</span>
+    </a>
+  );
+}
+
+export function PostsEmpty() {
+  return <p className="empty">첫 글을 준비하고 있습니다.</p>;
+}

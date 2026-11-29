@@ -1,0 +1,268 @@
+/**
+ * 모든 페이지 공통: 위에 떠 있는 유리 도구줄(메뉴 버튼 · 이름 · GitHub · 메일) + 왼쪽에서 나오는 사이드바 + 바닥글
+ *  - 사이드바는 처음엔 닫혀 있음 → 서버에서 미리 그린 화면과 브라우저 첫 화면이 같음 (hydrate)
+ *  - 열리면 닫기 버튼에 포커스, Esc·바깥 누르기로 닫힘, 닫히면 메뉴 버튼으로 포커스가 돌아감
+ *  - 닫혀 있을 때는 inert라 Tab으로 안 들어감
+ */
+import { siGithub } from 'simple-icons';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import newsIndex from 'virtual:news-index';
+import { projects } from '../data/projects';
+import { CONTACT_EMAIL, GITHUB_URL } from '../data/site';
+import { navOf, type NavKey, type Route } from '../route';
+
+export type BearLook = 'plain' | 'shades' | 'blush' | 'wink';
+
+/** 픽셀 곰 (11×9). look으로 선글라스·볼터치·윙크 */
+export function BearMark({ size = 26, look = 'plain', className = 'bear' }: { size?: number; look?: BearLook; className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 11 9" width={size} height={Math.round((size * 9) / 11)} shapeRendering="crispEdges" aria-hidden="true">
+      <path className="f" d="M1 0h2v1h-2zM8 0h2v1h-2zM0 1h1v1h-1zM2 1h7v1h-7zM10 1h1v1h-1zM0 2h11v1h-11zM0 3h2v1h-2zM3 3h5v1h-5zM9 3h2v1h-2zM0 4h11v1h-11zM0 5h3v1h-3zM8 5h3v1h-3zM0 6h2v1h-2zM9 6h2v1h-2zM1 7h2v1h-2zM8 7h2v1h-2zM2 8h7v1h-7z" />
+      <path className="m" d="M1 1h1v1h-1zM9 1h1v1h-1zM3 5h5v1h-5zM2 6h3v1h-3zM6 6h3v1h-3zM3 7h5v1h-5z" />
+      {look === 'wink' ? <path className="e" d="M1 3h3v1h-3zM8 3h1v1h-1zM5 6h1v1h-1z" /> : <path className="e" d="M2 3h1v1h-1zM8 3h1v1h-1zM5 6h1v1h-1z" />}
+      {look === 'shades' && (
+        <>
+          <path className="shades" d="M1 3h9v1h-9zM1 4h3v1h-3zM7 4h3v1h-3z" />
+          <path className="glint" d="M2 4h1v1h-1zM8 4h1v1h-1z" />
+        </>
+      )}
+      {look === 'blush' && <path className="blush" d="M1 4h2v1h-2zM8 4h2v1h-2z" />}
+    </svg>
+  );
+}
+
+function Svg({ children, size = 19 }: { children: ReactNode; size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {children}
+    </svg>
+  );
+}
+
+export const Icon = {
+  panel: () => (
+    <Svg size={20}>
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+    </Svg>
+  ),
+  close: () => (
+    <Svg size={18}>
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </Svg>
+  ),
+  home: () => (
+    <Svg>
+      <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+      <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </Svg>
+  ),
+  folder: () => (
+    <Svg>
+      <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+    </Svg>
+  ),
+  paper: () => (
+    <Svg>
+      <path d="M15 18h-5" />
+      <path d="M18 14h-8" />
+      <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" />
+      <rect width="8" height="4" x="10" y="6" rx="1" />
+    </Svg>
+  ),
+  user: () => (
+    <Svg>
+      <circle cx="12" cy="8" r="5" />
+      <path d="M20 21a8 8 0 0 0-16 0" />
+    </Svg>
+  ),
+  mail: () => (
+    <Svg>
+      <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+    </Svg>
+  ),
+  cat: () => (
+    <Svg size={18}>
+      <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z" />
+      <path d="M8 14v.5" />
+      <path d="M16 14v.5" />
+      <path d="M11.25 16.25h1.5L12 17l-.75-.75Z" />
+    </Svg>
+  ),
+  arrowRight: () => (
+    <Svg size={18}>
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </Svg>
+  ),
+  arrowUpRight: () => (
+    <Svg size={20}>
+      <path d="M7 7h10v10" />
+      <path d="M7 17 17 7" />
+    </Svg>
+  ),
+  gamepad: () => (
+    <Svg size={30}>
+      <line x1="6" x2="10" y1="11" y2="11" />
+      <line x1="8" x2="8" y1="9" y2="13" />
+      <line x1="15" x2="15.01" y1="12" y2="12" />
+      <line x1="18" x2="18.01" y1="10" y2="10" />
+      <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+    </Svg>
+  )
+};
+
+export function GitHubMark({ size = 19 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
+      <path d={siGithub.path} />
+    </svg>
+  );
+}
+
+const NAV: { key: NavKey; label: string; href: string; icon: () => ReactNode; count?: number }[] = [
+  { key: 'home', label: 'Home', href: '/', icon: Icon.home },
+  { key: 'projects', label: 'Projects', href: '/projects/', icon: Icon.folder, count: projects.length },
+  { key: 'news', label: 'Blog', href: '/news/', icon: Icon.paper, count: newsIndex.length || undefined },
+  { key: 'about', label: 'About', href: '/about/', icon: Icon.user }
+];
+
+export function SiteHeader({ route }: { route: Route }) {
+  const active = navOf(route);
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (open) closeRef.current?.focus();
+    else if (wasOpen.current) toggleRef.current?.focus();
+    wasOpen.current = open;
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="topbar-in wrap">
+          <div className="glass pill-group">
+            <button
+              ref={toggleRef}
+              type="button"
+              className="icon-btn"
+              aria-label="메뉴 열기"
+              aria-expanded={open}
+              aria-controls="site-menu"
+              onClick={() => setOpen(true)}
+            >
+              <Icon.panel />
+            </button>
+            <a className="brand" href="/" aria-label="beartanh.dev 홈">
+              <BearMark />
+              <span className="mono">beartanh.dev</span>
+            </a>
+          </div>
+          <div className="topbar-tools">
+            <a className="glass icon-btn" href={GITHUB_URL} aria-label="GitHub (beartang2)">
+              <GitHubMark />
+            </a>
+            {CONTACT_EMAIL && (
+              <a className="glass icon-btn" href={`mailto:${CONTACT_EMAIL}`} aria-label="메일 보내기">
+                <Icon.mail />
+              </a>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <button type="button" className={open ? 'scrim is-open' : 'scrim'} aria-hidden="true" tabIndex={-1} onClick={() => setOpen(false)} />
+      <aside id="site-menu" className={open ? 'drawer glass is-open' : 'drawer glass'} aria-label="사이트 메뉴" inert={!open}>
+        <div className="drawer-head">
+          <a className="brand" href="/" aria-label="beartanh.dev 홈">
+            <BearMark size={28} />
+            <span className="mono">beartanh.dev</span>
+          </a>
+          <button ref={closeRef} type="button" className="icon-btn icon-btn--soft" aria-label="메뉴 닫기" onClick={() => setOpen(false)}>
+            <Icon.close />
+          </button>
+        </div>
+        <div className="drawer-me">
+          <p className="drawer-name">다희</p>
+          <p className="drawer-role">게임과 웹 서비스를 만드는 개발자</p>
+        </div>
+        <nav aria-label="주요 메뉴" className="drawer-nav">
+          {NAV.map((n) => (
+            <a key={n.key} href={n.href} className={n.key === active ? 'is-active' : undefined} aria-current={n.key === active ? 'page' : undefined}>
+              <n.icon />
+              {n.label}
+              {n.count !== undefined && <span className="count mono">{n.count}</span>}
+            </a>
+          ))}
+        </nav>
+        <hr className="drawer-rule" />
+        <div className="drawer-contact">
+          <p className="drawer-label mono">CONTACT</p>
+          <a href={GITHUB_URL}>
+            <GitHubMark size={17} />
+            beartang2
+          </a>
+          {CONTACT_EMAIL && (
+            <a href={`mailto:${CONTACT_EMAIL}`}>
+              <Icon.mail />
+              {CONTACT_EMAIL}
+            </a>
+          )}
+        </div>
+        <div className="drawer-neko">
+          <p className="drawer-neko-title">
+            <Icon.cat />
+            네코
+          </p>
+          <p>
+            <span className="sent">다희가 만들고 있는 AI 비서입니다.</span> <span className="sent">이 사이트에 게임·AI 소식도 씁니다.</span>
+          </p>
+          <a href="/news/">Blog →</a>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="wrap foot">
+      <span className="mono">© 2026 BeartanH</span>
+      <span className="foot-links">
+        <a href="/projects/">Projects</a>
+        <a href="/news/">Blog</a>
+        <a href="/about/">About</a>
+        <a href="/privacy/">개인정보 처리방침</a>
+        {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}
+      </span>
+    </footer>
+  );
+}
+
+/** 섹션 머리: 제목 + 한 줄 설명 + 오른쪽 '모두 보기' */
+export function SectionHead({ id, title, sub, more }: { id: string; title: string; sub?: string; more?: { href: string; label: string } }) {
+  return (
+    <div className="sec-head">
+      <div>
+        <h2 id={id}>{title}</h2>
+        {sub && <p className="sec-sub">{sub}</p>}
+      </div>
+      {more && (
+        <a className="more" href={more.href}>
+          {more.label} <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+  );
+}
