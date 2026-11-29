@@ -1,12 +1,15 @@
 /**
- * GitHub contents API — 글 파일(content/news/<id>.md) 목록·읽기·만들기·지우기
- * 토큰(GITHUB_TOKEN)은 이 Worker 안에만 있음. 네코는 모름
+ * GitHub API — 글 파일(content/news/<id>.md) 목록·읽기·만들기·지우기
+ *  - contents API: 파일 하나씩 (발행 API)
+ *  - Git Data API(commitFiles): 여러 파일을 커밋 하나로 (글쓰기 페이지: 글 + 썸네일을 함께 올리고 지움 → 배포도 한 번)
+ * 토큰(GITHUB_TOKEN)은 이 Worker 안에만 있음. 네코 앱은 모름
  */
 import type { Env } from './env';
+import { parseNewsFile } from './frontmatter';
 
 export const NEWS_DIR = 'content/news';
 
-function gh(env: Env, path: string, init: RequestInit = {}) {
+export function gh(env: Env, path: string, init: RequestInit = {}) {
   const base = env.GITHUB_API ?? 'https://api.github.com';
   return fetch(`${base}/repos/${env.GITHUB_REPO}/${path}`, {
     ...init,
@@ -78,18 +81,62 @@ export async function deleteNewsFile(env: Env, id: string, sha: string, author: 
   return res.ok ? true : res.status;
 }
 
-/** 글 파일 앞머리의 author 값 (없으면 null). 발행 API는 JSON 문자열로 쓰고(toNewsFile), 사람이 쓴 글은 YAML 따옴표일 수도 있음 */
-export function authorOf(text: string): string | null {
-  const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1];
-  const line = head && /^author:[ \t]*(.+?)[ \t]*$/m.exec(head)?.[1];
-  if (!line) return null;
-  if (line.startsWith('"')) {
-    try {
-      const v: unknown = JSON.parse(line);
-      return typeof v === 'string' ? v : null;
-    } catch {
-      return null;
-    }
+/** 글 파일 앞머리의 author 값 (없으면 null) */
+export const authorOf = (text: string): string | null => {
+  const a = parseNewsFile(text)?.head.author;
+  return typeof a === 'string' ? a : null;
+};
+
+/** 저장소의 아무 파일이 있는지 (썸네일 지우기 전 확인) */
+export async function fileExists(env: Env, path: string): Promise<boolean> {
+  const res = await gh(env, `contents/${path.split('/').map(encodeURIComponent).join('/')}?${ref(env)}`);
+  if (res.status === 404) return false;
+  if (!res.ok) throw new Error(`GitHub 파일 확인 실패 (${res.status})`);
+  return true;
+}
+
+export type FileChange = { path: string; text: string } | { path: string; base64: string } | { path: string; delete: true };
+
+class GitHubError extends Error {
+  readonly status: number;
+  constructor(msg: string, status: number) {
+    super(msg);
+    this.status = status;
   }
-  return line.replace(/^'(.*)'$/, '$1');
+}
+
+async function ghJson<T>(env: Env, path: string, init?: RequestInit): Promise<T> {
+  const res = await gh(env, path, init);
+  if (!res.ok) throw new GitHubError(`GitHub ${init?.method ?? 'GET'} ${path.split('?')[0]} 실패 (${res.status})`, res.status);
+  return (await res.json()) as T;
+}
+
+/**
+ * 여러 파일을 커밋 하나로: 브랜치 끝 → 트리(바뀐 파일만) → 커밋 → 브랜치 옮기기
+ * 그사이 다른 커밋(유르미 글 등)이 먼저 들어가 브랜치를 못 옮기면(422) 처음부터 다시 (3번까지)
+ */
+export async function commitFiles(env: Env, message: string, changes: FileChange[], who: { name: string; email: string }): Promise<string> {
+  const branch = encodeURIComponent(env.GITHUB_BRANCH);
+  for (let attempt = 0; ; attempt++) {
+    const head = await ghJson<{ object: { sha: string } }>(env, `git/ref/heads/${branch}`);
+    const parent = await ghJson<{ tree: { sha: string } }>(env, `git/commits/${head.object.sha}`);
+    const tree = [];
+    for (const c of changes) {
+      if ('delete' in c) tree.push({ path: c.path, mode: '100644', type: 'blob', sha: null });
+      else if ('text' in c) tree.push({ path: c.path, mode: '100644', type: 'blob', content: c.text });
+      else {
+        const blob = await ghJson<{ sha: string }>(env, 'git/blobs', { method: 'POST', body: JSON.stringify({ content: c.base64, encoding: 'base64' }) });
+        tree.push({ path: c.path, mode: '100644', type: 'blob', sha: blob.sha });
+      }
+    }
+    const newTree = await ghJson<{ sha: string }>(env, 'git/trees', { method: 'POST', body: JSON.stringify({ base_tree: parent.tree.sha, tree }) });
+    const person = { ...who, date: new Date().toISOString() };
+    const commit = await ghJson<{ sha: string }>(env, 'git/commits', {
+      method: 'POST',
+      body: JSON.stringify({ message, tree: newTree.sha, parents: [head.object.sha], author: person, committer: person })
+    });
+    const move = await gh(env, `git/refs/heads/${branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha, force: false }) });
+    if (move.ok) return commit.sha;
+    if (move.status !== 422 || attempt >= 2) throw new GitHubError(`GitHub 브랜치 옮기기 실패 (${move.status})`, move.status);
+  }
 }

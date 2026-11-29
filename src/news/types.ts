@@ -11,6 +11,10 @@ export interface NewsMeta {
   tags: string[];
   sources: NewsSource[];
   author: string;
+  /** 썸네일 (/news-images/…), 다희 글만 */
+  thumbnail?: string;
+  /** 고친 시각 ISO (글쓰기 페이지에서 고쳤을 때) */
+  updated?: string;
 }
 
 /** 글 페이지용: 본문 HTML 포함 (빌드 때 마크다운 → HTML, 페이지 HTML에만 넣음) */

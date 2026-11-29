@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /write/
+Disallow: /api/
 
 Sitemap: https://beartanh.dev/sitemap.xml

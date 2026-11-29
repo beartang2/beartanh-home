@@ -61,8 +61,8 @@ export function AuthorLabel({ author }: { author: string }) {
 
 export function PostRow({ n, headingLevel = 3 }: { n: NewsMeta; headingLevel?: 2 | 3 }) {
   const H = headingLevel === 2 ? 'h2' : 'h3';
-  return (
-    <a className="row post-row" href={newsPath(n)}>
+  const text = (
+    <>
       <span className="post-meta">
         <time className="mono" dateTime={n.date}>
           {newsDateLabel(n.date)}
@@ -71,6 +71,21 @@ export function PostRow({ n, headingLevel = 3 }: { n: NewsMeta; headingLevel?: 2
       </span>
       <H className="row-title">{n.title}</H>
       <span className="row-sub">{n.summary}</span>
+    </>
+  );
+  // 썸네일이 있는 글(다희 글)은 프로젝트 줄처럼 왼쪽에 그림
+  if (n.thumbnail)
+    return (
+      <a className="row post-row post-row--thumb" href={newsPath(n)}>
+        <span className="thumb">
+          <img src={asset(n.thumbnail)} alt="" loading="lazy" decoding="async" width={1200} height={630} />
+        </span>
+        <span className="row-main">{text}</span>
+      </a>
+    );
+  return (
+    <a className="row post-row" href={newsPath(n)}>
+      {text}
     </a>
   );
 }

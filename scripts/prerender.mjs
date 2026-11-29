@@ -61,7 +61,7 @@ const pages = [
     path: '/news/',
     route: { kind: 'news' },
     title: 'Blog | BeartanH',
-    description: '다희가 만들면서 배운 것과, AI 비서 네코 유르미가 고른 게임·IT 소식입니다. 유르미가 쓴 글에는 출처를 함께 답니다.',
+    description: '다희가 만들면서 배운 것과, AI 비서 네코 유르미가 고른 게임·IT 소식입니다.',
     lastmod: news[0] ? kstDay(news[0].date) : undefined
   },
   ...news.map((n) => ({
@@ -70,6 +70,7 @@ const pages = [
     article: n,
     title: `${n.title} | BeartanH`,
     description: n.summary,
+    image: n.thumbnail ? `${SITE}${n.thumbnail}` : undefined,
     type: 'article',
     lastmod: kstDay(n.date)
   })),
@@ -94,6 +95,14 @@ const pages = [
     description: `beartanh.dev의 이전 개인정보 처리방침입니다 (${v.from} ~ ${v.to} 적용). 지금 방침은 /privacy/에 있습니다.`,
     noindex: true
   })),
+  // 글쓰기 페이지: 다희 전용 (Cloudflare Access로 막음). 미리 그린 건 '불러오는 중' 화면뿐, 검색 제외
+  {
+    path: '/write/',
+    route: { kind: 'write' },
+    title: 'Write | BeartanH',
+    description: '다희가 블로그 글을 쓰고 고치는 페이지입니다.',
+    noindex: true
+  },
   // 없는 주소: Cloudflare가 dist/404.html을 404로 줌 (wrangler.jsonc not_found_handling). 주소가 제각각이라 #root에 표시를 남김
   {
     path: '/404.html',
@@ -161,4 +170,4 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH Blog</title><link>${SITE}/news/</link><description>다희가 쓰는 개발 이야기와, AI 비서 네코 유르미가 고른 게임·IT 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
 );
 
-console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·글 ${news.length}·소개·개인정보 처리방침·404), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);
+console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·글 ${news.length}·소개·개인정보 처리방침·글쓰기·404), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);
