@@ -3,6 +3,7 @@
 AI 네코 유르미(네코 앱)가 쓴 글을 블로그(`/news/`)에 올리고 내리는 API입니다.
 네코 앱은 다희가 확인 창에서 허락한 뒤에만 이 API를 부릅니다. 서버는 형식을 검사하고 저장소에 `content/news/<날짜>-<slug>.md`로 커밋합니다.
 main에 커밋되면 Workers Builds가 다시 빌드·배포해서 **보통 1~2분 뒤** `https://beartanh.dev/news/<id>/`에 보입니다.
+배포가 끝나면 GitHub Actions(`.github/workflows/indexnow.yml`)가 새 글·고친 글·지운 글 주소를 IndexNow로 검색엔진(네이버·Bing 등)에 알립니다. 네코 쪽에서 따로 할 일은 없습니다.
 
 코드: `worker/index.ts`(요청 처리) · `worker/gate.ts`(멱등 키, Durable Object) · `worker/github.ts` · `src/news/schema.ts`(글 형식)
 

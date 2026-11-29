@@ -1,0 +1,33 @@
+# 새 글·고친 글·지운 글 주소를 검색엔진(네이버·Bing 등)에 바로 알림 — scripts/indexnow.mjs
+# content/news/가 바뀐 push(유르미 API·글쓰기 페이지 커밋 포함) 때 자동. 배포(Workers Builds)가 끝나길 기다렸다가 보냄.
+# 손으로 돌리면(Actions → indexnow → Run workflow) 사이트맵 전체를 보냄 (처음 한 번)
+name: indexnow
+
+on:
+  push:
+    branches: [main]
+    paths: ['content/news/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read # Workers Builds 체크로 배포가 끝났는지 봄
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # push 전후 커밋을 비교함
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: 보내기
+        run: node scripts/indexnow.mjs ${{ github.event_name == 'push' && format('--from {0} --to {1}', github.event.before, github.sha) || '--all' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
