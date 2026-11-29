@@ -5,6 +5,8 @@
  *  - 처음 화면은 서버·브라우저가 같게: 기본 곰. 무작위는 누른 뒤에만
  *  - n(누른 횟수)을 key로 써서 누를 때마다 바뀌는 애니메이션을 처음부터 다시 (styles.css .morph·.spark)
  *  - 바뀐 글은 화면 읽기 프로그램에도 읽힘(aria-live). 동작 줄이기 설정이면 움직임 없이 바뀌기만
+ *  - 좁은 화면(860px 이하)에선 곰이 'Hello, World!' 위 작은 로고가 되고, 글은 곰 옆 말풍선으로 (styles.css)
+ *    → 곰은 글 모드에서도 늘 그려 두고, 넓은 화면에서만 글 모드일 때 숨김 (.is-text .bear-body)
  */
 import { useRef, useState, type CSSProperties } from 'react';
 import { BearMark, type BearLook } from './Chrome';
@@ -129,10 +131,22 @@ export default function BearToy() {
   const meme = s.mode === 'text' ? s.meme : null;
 
   return (
-    <div className="bear-toy">
+    <div className={meme ? 'bear-toy is-text' : 'bear-toy'}>
       <button type="button" className="bear-btn" onClick={poke} aria-label={s.mode === 'bear' ? '곰 누르기: 개발자 밈 보기' : '다시 곰으로'}>
         <span className="stage">
-          {meme ? (
+          <span className="bear-slot">
+            <span key={s.n} className={s.n ? 'morph bear-body' : 'bear-body'}>
+              <BearMark size={220} look={s.look} className="bear bear--big" />
+            </span>
+            {s.n > 0 && (
+              <span key={`s${s.n}`} className="sparks" aria-hidden="true">
+                {SPARKS.map((deg, i) => (
+                  <i key={deg} className="spark" style={{ '--a': `${deg + 10}deg`, '--d': `${i % 2 ? 120 : 150}px` } as CSSProperties} />
+                ))}
+              </span>
+            )}
+          </span>
+          {meme && (
             <span key={s.n} className={`morph quote ${sizeOf(meme)} ${meme.code ? 'quote--code' : 'quote--ko'}`}>
               <span className="quote-text">
                 {meme.code
@@ -144,19 +158,8 @@ export default function BearToy() {
                   : meme.text}
               </span>
             </span>
-          ) : (
-            <span key={s.n} className={s.n ? 'morph bear-body' : 'bear-body'}>
-              <BearMark size={220} look={s.look} className="bear bear--big" />
-            </span>
           )}
         </span>
-        {s.n > 0 && (
-          <span key={`s${s.n}`} className="sparks" aria-hidden="true">
-            {SPARKS.map((deg, i) => (
-              <i key={deg} className="spark" style={{ '--a': `${deg + 10}deg`, '--d': `${i % 2 ? 120 : 150}px` } as CSSProperties} />
-            ))}
-          </span>
-        )}
       </button>
       <span className={s.mode === 'bear' ? 'bear-shadow' : 'bear-shadow bear-shadow--faint'} aria-hidden="true" />
       <span className="bear-hint mono" aria-hidden="true">

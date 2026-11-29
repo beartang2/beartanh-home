@@ -33,6 +33,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* 폰에서 누를 때 브라우저가 덮는 어두운 사각형(탭 하이라이트) 끄기 — 누른 느낌은 각 요소의 :active·애니메이션으로 */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -461,12 +463,27 @@ h3,
   min-height: 340px;
 }
 
-/* 곰과 글이 번갈아 서는 자리. 크기를 고정해서 바뀔 때 아래 내용이 밀리지 않게 */
+/* 곰과 글이 번갈아 서는 자리. 크기를 고정해서 바뀔 때 아래 내용이 밀리지 않게.
+   곰 자리와 글은 같은 칸에 겹쳐 서고, 글 모드일 땐 곰을 숨김 (좁은 화면은 아래 860px 규칙: 곰은 늘 보이고 글은 말풍선) */
 .stage {
   display: grid;
   place-items: center;
   width: min(380px, 100%);
   height: 220px;
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+}
+
+.bear-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.bear-toy.is-text .bear-body {
+  visibility: hidden;
 }
 
 .quote {
@@ -540,6 +557,10 @@ h3,
   transform: translateY(-3px);
 }
 
+.bear-btn:active {
+  transform: scale(0.97);
+}
+
 .bear-body {
   display: block;
   animation: float 7s ease-in-out infinite;
@@ -589,6 +610,14 @@ h3,
   letter-spacing: 0.18em;
   color: var(--sky);
   animation: blink 1.4s steps(1) infinite;
+}
+
+/* 아주 좁은 폰(360px 미만): 상단 바가 화면보다 넓어지지 않게 간격만 조금 줄임 */
+@media (max-width: 359px) {
+  .topbar-in { gap: 6px; }
+  .topbar-tools { gap: 4px; }
+  .pill-group { padding-right: 10px; }
+  .brand { gap: 6px; }
 }
 
 /* ---------- 흐르는 로고 바 ---------- */
@@ -1247,9 +1276,26 @@ h3,
   100% { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 
+/* 흐림(blur) 없이 튀어나오기만 — 터치 화면용. 폰 Safari에서 blur 애니메이션이 검은 사각형으로 깜빡여서 (2026-11-30) */
+@keyframes morph-lite {
+  0% { opacity: 0; transform: scale(0.7); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (hover: none) {
+  .morph {
+    animation-name: morph-lite;
+  }
+
+  .bear-body.morph {
+    animation-name: morph-lite, float;
+  }
+}
+
 @keyframes spark {
-  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-30px) scale(0.4); }
-  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1); }
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-30px * var(--k, 1))) scale(0.4); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--d) * -1 * var(--k, 1))) scale(1); }
 }
 
 /* ---------- 좁은 화면 ---------- */
@@ -1257,6 +1303,131 @@ h3,
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+
+  /* 곰은 'Hello, World!'와 이름 위에 작은 로고로 (2026-11-30). 누르면 옆에 말풍선, 다시 누르면 다른 모습의 곰 */
+  .bear-toy {
+    order: -1;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 86px; /* 말풍선이 세 줄이어도 아래 글이 밀리지 않게 */
+  }
+
+  .bear-btn {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0;
+    border-radius: 16px;
+    text-align: left;
+  }
+
+  .bear-toy.is-text .bear-btn {
+    flex: 1 1 auto;
+  }
+
+  .bear-btn:hover {
+    transform: none;
+  }
+
+  .stage {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: auto;
+    height: auto;
+  }
+
+  .stage > * {
+    grid-area: auto;
+  }
+
+  .bear-slot {
+    flex: none;
+    width: 64px;
+    height: 64px;
+  }
+
+  .bear--big {
+    width: 64px;
+  }
+
+  .bear-toy.is-text .bear-body {
+    visibility: visible;
+  }
+
+  /* 로고라서 둥둥 뜨지 않고, 누를 때만 톡 튀어나옴 */
+  .bear-body {
+    animation: none;
+  }
+
+  .bear-body.morph,
+  .quote.morph {
+    animation: morph-lite 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  }
+
+  .sparks {
+    --k: 0.42;
+  }
+
+  .spark {
+    width: 9px;
+    height: 9px;
+  }
+
+  .bear-shadow {
+    display: none;
+  }
+
+  .bear-hint {
+    margin: 0;
+  }
+
+  .bear-toy.is-text .bear-hint {
+    display: none;
+  }
+
+  /* 말풍선: 곰 쪽으로 꼬리 */
+  .quote {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    align-items: flex-start;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(31, 42, 54, 0.07);
+    text-align: left;
+    text-wrap: pretty;
+  }
+
+  .quote::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    background: #fff;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .bear-toy .quote.quote--ko .quote-text {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .bear-toy .quote.quote--code .quote-text {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .bear-toy .code-line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -1295,25 +1466,6 @@ h3,
   .hero {
     padding-top: 32px;
     padding-bottom: 48px;
-  }
-
-  .bear-toy {
-    min-height: 290px;
-  }
-
-  .stage {
-    height: 190px;
-  }
-
-  .quote--l .quote-text { font-size: 26px; }
-  .quote--m .quote-text { font-size: 21px; }
-  .quote--s .quote-text { font-size: 18px; }
-  .quote--code.quote--l .quote-text { font-size: 19px; }
-  .quote--code.quote--m .quote-text { font-size: 16px; }
-  .quote--code.quote--s .quote-text { font-size: 14px; }
-
-  .bear--big {
-    width: 170px;
   }
 
   .sec {
@@ -1382,6 +1534,7 @@ h3,
   .bear-body,
   .bear-body.morph,
   .morph,
+  .quote.morph,
   .bear-hint,
   .stack-grid li {
     animation: none;
