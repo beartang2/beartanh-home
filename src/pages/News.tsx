@@ -6,7 +6,7 @@
  */
 import newsIndex from 'virtual:news-index';
 import { AuthorLabel, PostRow, PostsEmpty } from '../components/Tiles';
-import { AI_AUTHOR } from '../data/site';
+import { AI_AUTHOR, asset } from '../data/site';
 import { newsDateLabel, type NewsArticle } from '../news/types';
 
 export function NewsPage() {
@@ -59,10 +59,20 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
               {newsDateLabel(article.date)}
             </time>{' '}
             · <AuthorLabel author={article.author} />
+            {article.updated && newsDateLabel(article.updated) !== newsDateLabel(article.date) && (
+              <>
+                {' '}
+                · 고친 날{' '}
+                <time className="mono" dateTime={article.updated}>
+                  {newsDateLabel(article.updated)}
+                </time>
+              </>
+            )}
           </p>
           <h1>{article.title}</h1>
           <p className="lead">{article.summary}</p>
         </header>
+        {article.thumbnail && <img className="article-cover" src={asset(article.thumbnail)} alt="" width={1200} height={630} decoding="async" />}
         <div className="prose" dangerouslySetInnerHTML={{ __html: article.html }} />
         {article.sources.length > 0 && (
           <section className="sources" aria-labelledby="sources">

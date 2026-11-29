@@ -10,6 +10,7 @@ import Home from './pages/Home';
 import { ArticlePage, NewsPage } from './pages/News';
 import NotFoundPage from './pages/NotFound';
 import { PrivacyOldPage, PrivacyPage } from './pages/Privacy';
+import WritePage from './pages/Write';
 import { ProjectPage, ProjectsPage } from './pages/Projects';
 import type { Route } from './route';
 
@@ -25,6 +26,7 @@ export default function App({ route, article = null }: { route: Route; article?:
       {route.kind === 'about' && <AboutPage />}
       {route.kind === 'privacy' && <PrivacyPage />}
       {route.kind === 'privacy-old' && <PrivacyOldPage id={route.id} />}
+      {route.kind === 'write' && <WritePage />}
       {route.kind === 'notfound' && <NotFoundPage />}
       <Footer />
     </>

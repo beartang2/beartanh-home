@@ -6,6 +6,7 @@
  *                         → main에 커밋되면 Workers Builds가 다시 빌드·배포 (보통 1~2분 뒤 /news/<id>/에 보임)
  * POST /api/news?dry=1    검사·하루 한도·주소 확인까지만 (올리지 않음, 키는 있으면 형식만 확인)
  * DELETE /api/news/<id>   네코가 올린 글 내리기. 다희가 쓴 글은 403
+ * /api/admin/*            글쓰기 페이지(/write/)용 — Cloudflare Access로 로그인한 다희만 (worker/access.ts, worker/admin.ts)
  *
  * 보안
  *  - 네코는 NEKO_TOKEN(발행 전용 비밀값)만 가짐. GitHub 토큰은 이 Worker 안에만 (GITHUB_TOKEN, 저장소 쓰기 권한)
@@ -19,6 +20,8 @@ import { AI_AUTHOR, kstDate, LIMITS, newsId, toNewsFile, validateNews } from '..
 import { fail, SITE, type ApiResult, type Env } from './env';
 import { authorOf, deleteNewsFile, listNewsFiles, readNewsFile } from './github';
 import { fingerprint, parseIdempotencyKey, sha256Hex } from './idempotency';
+import { verifyAccess } from './access';
+import { admin } from './admin';
 
 export { NewsGate } from './gate';
 
@@ -110,6 +113,15 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (url.pathname.startsWith('/api/admin/')) {
+      const who = await verifyAccess(req, env);
+      if (!who.ok) return respond(who.res);
+      try {
+        return respond(await admin(req, env, url.pathname, who.email));
+      } catch (e) {
+        return respond(fail(502, 'server_error', e instanceof Error ? e.message : '알 수 없는 오류'));
+      }
+    }
     if (url.pathname === '/api/news' || url.pathname.startsWith('/api/news/')) {
       if (!(await authorized(req, env))) return respond(fail(401, 'unauthorized', '인증 실패'));
       try {
