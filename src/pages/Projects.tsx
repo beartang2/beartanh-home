@@ -30,8 +30,8 @@ export function ProjectsPage() {
       <ListTools {...L} groups={groups} placeholder="이름·설명·기술로 찾기" total={projectsNewest.length} shown={list.length} unit="프로젝트" />
       {list.length ? (
         <div className="rows">
-          {list.map((p) => (
-            <ProjectRow key={p.slug} p={p} headingLevel={2} />
+          {list.map((p, i) => (
+            <ProjectRow key={p.slug} p={p} headingLevel={2} i={i} />
           ))}
         </div>
       ) : (
@@ -44,7 +44,7 @@ export function ProjectsPage() {
 function Prose({ title, paras }: { title: string; paras: string[] }) {
   if (!paras.length) return null;
   return (
-    <section className="detail-sec">
+    <section className="detail-sec" data-reveal>
       <h2>{title}</h2>
       {paras.map((t, i) => (
         <p key={i}>{t}</p>
@@ -92,7 +92,7 @@ export function ProjectPage({ slug }: { slug: string }) {
         <p className="detail-summary">{p.summary}</p>
         <Prose title="만든 이유" paras={p.why} />
         <Prose title="동작 방식" paras={p.how} />
-        <section className="detail-sec">
+        <section className="detail-sec" data-reveal>
           <h2>쓴 기술</h2>
           <ul className="chips">
             {p.stack.map((s) => (
@@ -102,13 +102,13 @@ export function ProjectPage({ slug }: { slug: string }) {
         </section>
       </article>
       {others.length > 0 && (
-        <section className="sec" aria-labelledby="others">
+        <section className="sec" aria-labelledby="others" data-reveal>
           <div className="sec-head">
             <h2 id="others">More projects</h2>
           </div>
           <div className="rows">
-            {others.map((o) => (
-              <ProjectRow key={o.slug} p={o} />
+            {others.map((o, i) => (
+              <ProjectRow key={o.slug} p={o} i={i} />
             ))}
           </div>
         </section>

@@ -39,8 +39,8 @@ export function NewsPage() {
           <ListTools {...L} groups={groups} placeholder="제목·요약·태그로 찾기" total={newsIndex.length} shown={list.length} unit="글" />
           {list.length ? (
             <div className="rows">
-              {list.map((n) => (
-                <PostRow key={n.id} n={n} headingLevel={2} />
+              {list.map((n, i) => (
+                <PostRow key={n.id} n={n} headingLevel={2} i={i} />
               ))}
             </div>
           ) : (

@@ -57,21 +57,21 @@ export default function Home() {
         </div>
       </div>
 
-      <section className="wrap sec" aria-labelledby="stack">
+      <section className="wrap sec" aria-labelledby="stack" data-reveal>
         <SectionHead id="stack" title="Stack" sub="게임부터 서버와 AI까지, 직접 만들 때 쓰는 기술입니다." />
         <StackTabs />
       </section>
 
-      <section className="wrap sec" aria-labelledby="projects">
+      <section className="wrap sec" aria-labelledby="projects" data-reveal>
         <SectionHead id="projects" title="Projects" sub="아이디어에서 시작해 지금도 운영하고 있는 서비스와 게임입니다." more={{ href: '/projects/', label: 'View all' }} />
         <div className="rows">
-          {projectsNewest.slice(0, 4).map((p) => (
-            <ProjectRow key={p.slug} p={p} />
+          {projectsNewest.slice(0, 4).map((p, i) => (
+            <ProjectRow key={p.slug} p={p} i={i} />
           ))}
         </div>
       </section>
 
-      <section className="wrap sec" aria-labelledby="posts">
+      <section className="wrap sec" aria-labelledby="posts" data-reveal>
         <SectionHead
           id="posts"
           title="Devlog & News"
@@ -80,8 +80,8 @@ export default function Home() {
         />
         {posts.length ? (
           <div className="rows">
-            {posts.map((n) => (
-              <PostRow key={n.id} n={n} />
+            {posts.map((n, i) => (
+              <PostRow key={n.id} n={n} i={i} />
             ))}
           </div>
         ) : (

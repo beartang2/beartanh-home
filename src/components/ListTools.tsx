@@ -1,10 +1,12 @@
 /**
  * 목록 위 도구 한 줄: 검색바(유리) + 필터 드롭다운(유리 알약) — src/lib/listQuery.ts와 같이 씀
+ * 결과 줄(rows)은 --i(순서)로 살짝 늦게 나타남 — styles.css .rows > .row
  *  - 필터는 칩을 늘어놓지 않고 드롭다운 하나씩 (고르지 않으면 '모든 …'). 고를 값이 두 개 이상일 때만 보임
- *  - 드롭다운은 브라우저 기본 선택창(<select>)이라 폰에서는 폰 선택 화면이 뜸
+ *  - 드롭다운은 사이트 디자인의 Select(./ui/Select, Radix UI — 키보드·스크린리더는 표준 동작)
  *  - 검색·필터를 쓸 때만 아래에 결과 개수와 지우기가 나옴
  */
 import { Icon } from './Chrome';
+import { Select } from './ui/Select';
 import type { Selected } from '../lib/listQuery';
 
 export interface FilterGroup {
@@ -52,24 +54,16 @@ export function ListTools({
             </button>
           )}
         </div>
-        {visible.map((g) => {
-          const cur = sel[g.key]?.[0] ?? '';
-          return (
-            <label key={g.key} className={cur ? 'pick glass is-on' : 'pick glass'}>
-              <select value={cur} onChange={(e) => setOne(g.key, e.target.value)} aria-label={g.label}>
-                <option value="">모든 {g.label}</option>
-                {g.options.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <svg className="pick-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </label>
-          );
-        })}
+        {visible.map((g) => (
+          <Select
+            key={g.key}
+            value={sel[g.key]?.[0] ?? ''}
+            onChange={(v) => setOne(g.key, v)}
+            options={g.options.map((o) => ({ value: o.value, label: o.label }))}
+            allLabel={`모든 ${g.label}`}
+            ariaLabel={g.label}
+          />
+        ))}
       </div>
       {active && (
         <p className="list-count" aria-live="polite">

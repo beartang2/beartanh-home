@@ -17,7 +17,7 @@ export default function AboutPage() {
         </p>
       </header>
 
-      <section className="about-sec" aria-labelledby="who">
+      <section data-reveal className="about-sec" aria-labelledby="who">
         <h2 id="who">만드는 사람</h2>
         <div className="about-who">
           <span className="about-bear">
@@ -33,7 +33,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="about-sec" aria-labelledby="here">
+      <section data-reveal className="about-sec" aria-labelledby="here">
         <h2 id="here">이 사이트에 있는 것</h2>
         <ul className="about-list">
           <li>
@@ -52,7 +52,7 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="about-sec" aria-labelledby="neko">
+      <section data-reveal className="about-sec" aria-labelledby="neko">
         <h2 id="neko">AI 비서 유르미가 쓰는 글</h2>
         <p>유르미는 다희가 만들고 있는 개인 AI 비서 네코입니다. 로컬 LLM과 Claude API로 대화하고, 이 사이트에 게임·IT 소식을 씁니다. 유르미의 글은 이렇게 올라갑니다.</p>
         <ul className="about-list">
@@ -63,7 +63,7 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="about-sec" aria-labelledby="contact">
+      <section data-reveal className="about-sec" aria-labelledby="contact">
         <h2 id="contact">연락</h2>
         <p>프로젝트 문의, 함께 만들자는 제안, 글의 잘못된 내용 제보 모두 받습니다.</p>
         <p className="about-links">
@@ -80,7 +80,7 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section className="about-sec" aria-labelledby="ads">
+      <section data-reveal className="about-sec" aria-labelledby="ads">
         <h2 id="ads">광고와 개인정보</h2>
         <p>
           이 사이트(beartanh.dev)에는 지금 광고가 없고, 하위 서비스 찜할까?에는 Google 애드센스 광고가 실립니다. 접속 기록과 쿠키를 어떻게 다루는지는{' '}

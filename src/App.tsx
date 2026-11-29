@@ -12,9 +12,11 @@ import NotFoundPage from './pages/NotFound';
 import { PrivacyOldPage, PrivacyPage } from './pages/Privacy';
 import WritePage from './pages/Write';
 import { ProjectPage, ProjectsPage } from './pages/Projects';
+import { useReveal } from './lib/reveal';
 import type { Route } from './route';
 
 export default function App({ route, article = null }: { route: Route; article?: NewsArticle | null }) {
+  useReveal(JSON.stringify(route));
   return (
     <>
       <SiteHeader route={route} />

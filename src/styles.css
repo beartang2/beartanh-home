@@ -1180,27 +1180,53 @@ h3,
 /* ---------- 바닥글 ---------- */
 
 .foot {
+  margin-top: 112px;
+  padding-bottom: 44px;
+  font-size: 13px;
+  color: #7d8996;
+}
+
+/* 구분선은 안쪽에 — 본문 목록의 선과 같은 너비 */
+.foot-in {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px 24px;
-  margin-top: 112px;
-  padding-top: 28px;
-  padding-bottom: 48px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-  color: var(--sub);
+  gap: 12px 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(31, 42, 54, 0.07);
+}
+
+.foot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  margin: 0;
+}
+
+.foot-meta > * + *::before,
+.foot-links > a + a::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 11px;
+  margin: 0 14px;
+  background: rgba(31, 42, 54, 0.13);
+  vertical-align: -1px;
 }
 
 .foot-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  align-items: center;
+  gap: 4px 0;
 }
 
 .foot a {
-  color: var(--ink-2);
+  color: #66727f;
   text-decoration: none;
+  transition: color 0.2s;
 }
 
 .foot a:hover {
@@ -1670,7 +1696,7 @@ h3,
 
 /* 바닥글·사이드바의 처리방침 링크: 다른 링크와 구분되게 굵게 (작성지침) */
 .foot .foot-privacy {
-  color: var(--ink);
+  color: var(--ink-2);
   font-weight: 700;
 }
 
@@ -2392,6 +2418,8 @@ textarea.wi {
 /* ---------- 목록 검색·필터 (Devlog & News · Projects · 글쓰기) ---------- */
 
 .list-tools {
+  position: relative;
+  z-index: 5;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
@@ -2465,51 +2493,6 @@ textarea.wi {
   flex: 1 1 320px;
 }
 
-/* 필터 드롭다운: 유리 알약 + 브라우저 기본 선택창 */
-.pick {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 50px;
-  border-radius: 16px;
-  color: var(--ink-2);
-}
-
-.pick select {
-  height: 100%;
-  padding: 0 40px 0 18px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  outline: none;
-}
-
-.pick:focus-within {
-  outline: 2px solid var(--sky);
-  outline-offset: 1px;
-}
-
-.pick-chev {
-  position: absolute;
-  right: 14px;
-  pointer-events: none;
-  color: var(--sub);
-}
-
-.pick.is-on {
-  color: var(--sky-deep);
-}
-
-.pick.is-on .pick-chev {
-  color: var(--sky);
-}
-
 .list-count {
   display: flex;
   flex-wrap: wrap;
@@ -2525,6 +2508,22 @@ textarea.wi {
 }
 
 @media (max-width: 640px) {
+  /* 폰: 메뉴가 위, 이름·연락처가 아래. 줄이 바뀌면 구분선이 줄 머리에 남아서 폰에선 간격만 */
+  .foot-in {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .foot-links {
+    order: -1;
+    gap: 8px 18px;
+  }
+
+  .foot-links > a + a::before {
+    display: none;
+  }
+
   .search {
     max-width: none;
   }
@@ -2533,14 +2532,255 @@ textarea.wi {
     flex-basis: 100%;
   }
 
-  .pick {
+  .ui-select-wrap {
     flex: 1 1 0;
     min-width: 0;
   }
 
-  .pick select {
+  .ui-select {
     width: 100%;
     min-width: 0;
-    text-overflow: ellipsis;
+    justify-content: space-between;
+  }
+}
+
+/* ---------- 드롭다운 (src/components/ui/Select.tsx) ---------- */
+
+.ui-select-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.ui-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 14px 0 18px;
+  border-radius: 16px;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, transform 0.15s;
+}
+
+.ui-select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-select:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.ui-select:active {
+  transform: scale(0.98);
+}
+
+.ui-select:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+
+.ui-select.is-on {
+  color: var(--sky-deep);
+}
+
+.ui-select-chev {
+  display: grid;
+  flex-shrink: 0;
+  color: var(--sub);
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ui-select.is-on .ui-select-chev {
+  color: var(--sky);
+}
+
+.ui-select[data-state='open'] .ui-select-chev {
+  transform: rotate(180deg);
+}
+
+.ui-select-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 80;
+  min-width: max(100%, 160px);
+  max-height: 320px;
+  margin: 0;
+  overflow-y: auto;
+  padding: 6px;
+  list-style: none;
+  outline: none;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  background: rgba(250, 251, 252, 0.94);
+  box-shadow: 0 18px 48px rgba(31, 42, 54, 0.16);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  font-family: var(--sans);
+  transform-origin: top left;
+  animation: menu-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ui-select-menu.is-up {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform-origin: bottom left;
+}
+
+.ui-select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.3;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition: background 0.12s;
+}
+
+.ui-select-item[data-highlighted] {
+  background: var(--sky-soft);
+  color: var(--ink);
+}
+
+.ui-select-item[data-state='checked'] {
+  color: var(--sky-deep);
+  font-weight: 700;
+}
+
+.ui-select-check {
+  display: grid;
+  color: var(--sky);
+  animation: pop 0.18s ease-out;
+}
+
+/* ---------- 움직임 더하기 (짧고 가볍게: 투명도·위치만) ---------- */
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes nav-in {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 페이지 머리: 제목 → 설명 → 도구 순서로 살짝 올라오며 */
+.page-head > * {
+  animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.page-head > :nth-child(2) { animation-delay: 0.06s; }
+.page-head > :nth-child(3) { animation-delay: 0.12s; }
+.page-head > :nth-child(n + 4) { animation-delay: 0.18s; }
+
+.list-tools {
+  animation: rise 0.55s 0.16s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* 목록 줄: 순서대로 조금씩 늦게 (--i, 8번째부터는 같이). 필터로 새로 나타난 줄도 같은 움직임 */
+.rows > .row,
+.write-list > .write-item {
+  animation: row-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 45ms + 0.1s);
+}
+
+.row-arrow {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s;
+}
+
+.row:hover .row-arrow {
+  color: var(--sky);
+  transform: translate(2px, -2px);
+}
+
+.thumb img {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.row:hover .thumb img {
+  transform: scale(1.04);
+}
+
+.search-clear,
+.list-count,
+.empty,
+.write-notice {
+  animation: pop 0.2s ease-out both;
+}
+
+.write-notice,
+.empty {
+  animation-name: rise;
+}
+
+/* 사이드바가 열릴 때 메뉴가 차례로 */
+.drawer.is-open .drawer-nav a,
+.drawer.is-open .drawer-contact a {
+  animation: nav-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.drawer.is-open .drawer-nav a:nth-child(1) { animation-delay: 0.06s; }
+.drawer.is-open .drawer-nav a:nth-child(2) { animation-delay: 0.09s; }
+.drawer.is-open .drawer-nav a:nth-child(3) { animation-delay: 0.12s; }
+.drawer.is-open .drawer-nav a:nth-child(4) { animation-delay: 0.15s; }
+.drawer.is-open .drawer-contact a { animation-delay: 0.18s; }
+
+/* 스크롤해서 닿으면 나타남 (src/lib/reveal.ts — 처음 화면에 보이는 건 그대로, JS가 없으면 늘 보임) */
+[data-reveal] {
+  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reveal-ready [data-reveal]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-head > *,
+  .list-tools,
+  .rows > .row,
+  .write-list > .write-item,
+  .search-clear,
+  .list-count,
+  .empty,
+  .write-notice,
+  .ui-select-menu,
+  .ui-select-check,
+  .drawer.is-open .drawer-nav a,
+  .drawer.is-open .drawer-contact a {
+    animation: none;
+  }
+
+  [data-reveal],
+  .row-arrow,
+  .thumb img,
+  .ui-select-chev {
+    transition: none;
+  }
+
+  .reveal-ready [data-reveal]:not([data-in]) {
+    opacity: 1;
+    transform: none;
   }
 }

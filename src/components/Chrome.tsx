@@ -289,19 +289,24 @@ export function SiteHeader({ route }: { route: Route }) {
 
 export function Footer() {
   return (
+    // 왼쪽: 이름·연락처 / 오른쪽: 메뉴(가는 구분선). 선은 본문 너비와 같게(.foot-in)
     <footer className="wrap foot">
-      <span className="mono">© 2026 BeartanH</span>
-      <span className="foot-links">
-        <a href="/projects/">Projects</a>
-        <a href="/news/">Devlog &amp; News</a>
-        <a href="/about/">About</a>
-        {/* 미리보기(아티팩트)에선 주소를 칠 수 없어서 글쓰기 페이지로 가는 길을 둠. 실제 사이트엔 없음 */}
-        {import.meta.env.MODE === 'preview' && <a href="/write/">Write</a>}
-        <a className="foot-privacy" href="/privacy/">
-          개인정보 처리방침
-        </a>
-        {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}
-      </span>
+      <div className="foot-in">
+        <p className="foot-meta">
+          <span className="mono">© 2026 BeartanH</span>
+          {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}
+        </p>
+        <nav className="foot-links" aria-label="바닥 메뉴">
+          <a href="/projects/">Projects</a>
+          <a href="/news/">Devlog &amp; News</a>
+          <a href="/about/">About</a>
+          {/* 미리보기(아티팩트)에선 주소를 칠 수 없어서 글쓰기 페이지로 가는 길을 둠. 실제 사이트엔 없음 */}
+          {import.meta.env.MODE === 'preview' && <a href="/write/">Write</a>}
+          <a className="foot-privacy" href="/privacy/">
+            개인정보 처리방침
+          </a>
+        </nav>
+      </div>
     </footer>
   );
 }

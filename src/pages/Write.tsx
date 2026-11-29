@@ -6,7 +6,7 @@
  * 미리 그린 HTML은 '불러오는 중' 화면까지만 (로그인·글 목록은 브라우저에서) → 검색 제외(noindex)
  * 문구: 안내라 합쇼체
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type DragEvent, type ReactNode } from 'react';
 import { Icon } from '../components/Chrome';
 import { AuthorLabel } from '../components/Tiles';
 import { AI_AUTHOR, asset } from '../data/site';
@@ -234,8 +234,8 @@ function PostList({
         <NoMatch reset={L.reset} />
       ) : (
         <ul className="write-list">
-          {shown.map((p) => (
-            <li key={p.id} className="write-item">
+          {shown.map((p, i) => (
+            <li key={p.id} className="write-item" style={{ '--i': i } as CSSProperties}>
               <span className="thumb write-thumb">
                 {p.thumbnail && p.live ? <img src={imgSrc(p.thumbnail)} alt="" loading="lazy" /> : p.thumbnail ? <Icon.image /> : <Icon.paper />}
               </span>
