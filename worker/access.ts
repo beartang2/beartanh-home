@@ -6,6 +6,7 @@
  *   서명(RS256, 팀 도메인의 공개 키) · iss(팀 도메인) · aud(이 앱의 AUD 태그) · exp/nbf · 메일이 OWNER_EMAIL인지
  * → Access 설정이 빠지거나 잘못돼도 토큰 없이는 API가 아무것도 하지 않음
  * 설정값: wrangler.jsonc vars의 ACCESS_TEAM_DOMAIN, ACCESS_AUD, OWNER_EMAIL (비밀값 아님)
+ *   ACCESS_TEAM_DOMAIN은 쉼표로 여러 개 가능 (팀 이름을 바꾸는 동안 옛 주소로 받은 로그인도 통과시키려고). 토큰의 iss가 이 중 하나여야 하고, 키도 그 주소에서 받음
  */
 import { fail, type ApiResult, type Env } from './env';
 
@@ -34,13 +35,16 @@ async function keyFor(team: string, kid: string): Promise<CryptoKey | null> {
 }
 
 export async function verifyAccess(req: Request, env: Env): Promise<{ ok: true; email: string } | { ok: false; res: ApiResult }> {
-  const team = (env.ACCESS_TEAM_DOMAIN ?? '').replace(/\/+$/, '');
+  const teams = (env.ACCESS_TEAM_DOMAIN ?? '')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
   const aud = env.ACCESS_AUD ?? '';
   const owners = (env.OWNER_EMAIL ?? '')
     .split(',')
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
-  if (!team || !aud || !owners.length) return { ok: false, res: fail(503, 'access_not_configured', 'Cloudflare Access 설정이 아직 없습니다 (ACCESS_TEAM_DOMAIN·ACCESS_AUD·OWNER_EMAIL)') };
+  if (!teams.length || !aud || !owners.length) return { ok: false, res: fail(503, 'access_not_configured', 'Cloudflare Access 설정이 아직 없습니다 (ACCESS_TEAM_DOMAIN·ACCESS_AUD·OWNER_EMAIL)') };
   const denied = (why: string) => ({ ok: false as const, res: fail(401, 'unauthorized', why) });
 
   const token = req.headers.get('cf-access-jwt-assertion') ?? '';
@@ -50,13 +54,15 @@ export async function verifyAccess(req: Request, env: Env): Promise<{ ok: true; 
     const header = jsonPart(parts[0]!);
     const claims = jsonPart(parts[1]!);
     if (header.alg !== 'RS256' || typeof header.kid !== 'string') return denied('토큰 형식이 아닙니다');
+    // 발급처(iss)가 우리 팀 주소일 때만, 그 주소의 공개 키로 확인
+    const team = teams.find((t) => t === claims.iss);
+    if (!team) return denied('토큰 발급처가 다릅니다');
     const key = await keyFor(team, header.kid);
     if (!key) return denied('토큰 서명 키를 찾지 못했습니다');
     const signed = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
     if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64url(parts[2]!), signed))) return denied('토큰 서명이 맞지 않습니다');
     const now = Date.now() / 1000;
     const auds = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-    if (claims.iss !== team) return denied('토큰 발급처가 다릅니다');
     if (!auds.includes(aud)) return denied('이 앱의 토큰이 아닙니다');
     if (typeof claims.exp !== 'number' || claims.exp < now - 30) return denied('로그인이 만료됐습니다');
     if (typeof claims.nbf === 'number' && claims.nbf > now + 30) return denied('아직 쓸 수 없는 토큰입니다');
