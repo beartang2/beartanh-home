@@ -22,7 +22,7 @@ export interface NewsInput {
   thumbnail?: string;
 }
 
-/** 발행 API(네코 앱)로 올라온 글의 글쓴이 = AI 비서 네코의 이름. 이 이름의 글에만 'AI 비서' 표시·안내가 붙고 출처가 꼭 필요함 */
+/** 발행 API(네코 앱)로 올라온 글의 글쓴이 = AI 네코의 이름. 이 이름의 글에만 'AI 네코' 표시가 붙고 출처가 꼭 필요함 */
 export const AI_AUTHOR = '유르미';
 
 /** 앞머리에 author가 없는 글의 글쓴이. 발행 API는 늘 author를 넣으니, author가 없으면 다희가 저장소에 직접 쓴 글 */

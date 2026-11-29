@@ -868,7 +868,7 @@ h3,
 }
 
 .ai-badge {
-  margin-left: 6px;
+  margin-right: 6px;
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--sky-soft);
@@ -1078,15 +1078,6 @@ h3,
   margin-top: 20px;
 }
 
-.disclosure {
-  margin-top: 24px;
-  padding: 14px 18px;
-  border-radius: 16px;
-  background: rgba(220, 232, 242, 0.7);
-  color: #34597c;
-  font-size: 14px;
-  line-height: 1.7;
-}
 
 .pager {
   display: grid;

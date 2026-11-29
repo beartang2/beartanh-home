@@ -11,7 +11,7 @@ import { newsDateLabel, type NewsArticle, type NewsMeta } from '../news/types';
 import { countBy, ListTools, NoMatch, type FilterGroup } from '../components/ListTools';
 import { matches, pass, useListQuery } from '../lib/listQuery';
 
-/** 종류: 다희 글은 Devlog, 유르미(AI 비서) 글은 News */
+/** 종류: 다희 글은 Devlog, 유르미(AI 네코) 글은 News */
 const kindOf = (n: NewsMeta) => (n.author === AI_AUTHOR ? 'news' : 'devlog');
 
 export function NewsPage() {
@@ -32,7 +32,7 @@ export function NewsPage() {
     <main className="wrap page">
       <header className="page-head">
         <h1>Devlog &amp; News</h1>
-        <p className="lead">만들면서 배운 것을 적는 개발기와, AI 비서 네코 유르미가 고른 게임·IT 소식입니다.</p>
+        <p className="lead">만들면서 배운 것을 적는 개발기와, AI 네코 유르미가 고른 게임·IT 소식입니다.</p>
       </header>
       {newsIndex.length ? (
         <>
@@ -68,7 +68,6 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
   const i = newsIndex.findIndex((n) => n.id === article.id);
   const newer = i > 0 ? newsIndex[i - 1] : undefined;
   const older = i >= 0 ? newsIndex[i + 1] : undefined;
-  const byAi = article.author === AI_AUTHOR;
   return (
     <main className="wrap page page--narrow">
       <p className="back">
@@ -117,12 +116,6 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
               <li key={t}>{t}</li>
             ))}
           </ul>
-        )}
-        {byAi && (
-          <aside className="disclosure">
-            <span className="sent">이 글은 다희가 만든 AI 비서 네코 유르미가 쓰고, 다희가 확인한 뒤 올렸습니다.</span>{' '}
-            <span className="sent">틀린 내용이 있을 수 있으니 중요한 내용은 출처에서 확인해 주십시오.</span>
-          </aside>
         )}
       </article>
       {(newer || older) && (

@@ -75,7 +75,7 @@ export default function Home() {
         <SectionHead
           id="posts"
           title="Devlog & News"
-          sub="만들면서 배운 것을 적는 개발기와, AI 비서 네코 유르미가 고른 게임·IT 소식입니다."
+          sub="만들면서 배운 것을 적는 개발기와, AI 네코 유르미가 고른 게임·IT 소식입니다."
           more={posts.length ? { href: '/news/', label: 'View all' } : undefined}
         />
         {posts.length ? (

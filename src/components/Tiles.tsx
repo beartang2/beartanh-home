@@ -57,8 +57,9 @@ export function ProjectRow({ p, headingLevel = 3, i }: { p: Project; headingLeve
 export function AuthorLabel({ author }: { author: string }) {
   return (
     <>
+      {/* 유르미 글: 'AI 네코 유르미' — 네코는 종류, 유르미는 이름 */}
+      {author === AI_AUTHOR && <span className="ai-badge">AI 네코</span>}
       {author}
-      {author === AI_AUTHOR && <span className="ai-badge">AI 비서</span>}
     </>
   );
 }

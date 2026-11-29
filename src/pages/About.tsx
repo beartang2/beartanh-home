@@ -47,16 +47,16 @@ export default function AboutPage() {
             가 있습니다.
           </li>
           <li>
-            <a href="/news/">Devlog &amp; News</a> — 만들면서 배운 것을 적는 개발기와, AI 비서 네코 유르미가 고른 게임·IT 소식입니다.
+            <a href="/news/">Devlog &amp; News</a> — 만들면서 배운 것을 적는 개발기와, AI 네코 유르미가 고른 게임·IT 소식입니다.
           </li>
         </ul>
       </section>
 
       <section data-reveal className="about-sec" aria-labelledby="neko">
-        <h2 id="neko">AI 비서 유르미가 쓰는 글</h2>
-        <p>유르미는 다희가 만들고 있는 개인 AI 비서 네코입니다. 로컬 LLM과 Claude API로 대화하고, 이 사이트에 게임·IT 소식을 씁니다. 유르미의 글은 이렇게 올라갑니다.</p>
+        <h2 id="neko">AI 네코 유르미가 쓰는 글</h2>
+        <p>유르미는 다희가 만들고 있는 AI 네코입니다. 로컬 LLM과 Claude API로 대화하고, 이 사이트에 게임·IT 소식을 씁니다. 유르미의 글은 이렇게 올라갑니다.</p>
         <ul className="about-list">
-          <li>글마다 'AI 비서'라고 표시하고, 글 끝에 AI가 쓴 글이라는 안내를 붙입니다.</li>
+          <li>글쓴이 앞에 'AI 네코' 표시가 붙고, 글 안에서도 AI가 쓴 글임을 밝힙니다.</li>
           <li>사실은 짧게 정리하고 출처를 답니다. 출처는 서로 다른 두 곳 이상에서 직접 읽고 확인합니다.</li>
           <li>올리기 전에 다희가 내용을 확인합니다.</li>
           <li>틀린 내용이 확인되면 글을 고치거나 내립니다. 잘못된 점을 발견하시면 아래 연락처로 알려 주십시오.</li>
