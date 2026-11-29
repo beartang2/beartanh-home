@@ -78,12 +78,12 @@ export function PrivacyPage() {
   ];
   const n = (id: string) => toc.findIndex(([k]) => k === id) + 1;
   const labels: { href: string; icon: () => ReactNode; title: string; value: string }[] = [
-    { href: '#items', icon: Icon.fileText, title: '처리하는 개인정보', value: mail ? '접속 정보(IP 주소 등), 문의 메일' : '접속 정보(IP 주소 등)' },
+    { href: '#items', icon: Icon.fileText, title: '처리하는 개인정보', value: mail ? '접속 정보, 문의 메일' : '접속 정보(IP 주소 등)' },
     { href: '#period', icon: Icon.clock, title: '보유 기간', value: mail ? '문의 메일은 답장 후 1년' : '운영자가 따로 보관하지 않음' },
     { href: '#provide', icon: Icon.share, title: '제3자 제공', value: '없음' },
-    { href: '#transfer', icon: Icon.globe, title: '처리 위탁·국외 이전', value: mail ? 'Cloudflare(미국 등), Apple(미국)' : 'Cloudflare(미국 등)' },
-    { href: '#cookies', icon: Icon.cookie, title: '쿠키·광고', value: '사이트 쿠키 없음 · 광고 없음' },
-    { href: '#officer', icon: Icon.message, title: '고충 처리', value: mail ? `다희 · ${CONTACT_EMAIL}` : '다희 · GitHub' }
+    { href: '#transfer', icon: Icon.globe, title: '처리 위탁·국외 이전', value: mail ? 'Cloudflare, Apple (미국 등)' : 'Cloudflare (미국 등)' },
+    { href: '#cookies', icon: Icon.cookie, title: '쿠키·광고', value: '사이트 쿠키·광고 없음' },
+    { href: '#officer', icon: Icon.message, title: '고충 처리', value: mail ? CONTACT_EMAIL : '김다희 · GitHub' }
   ];
 
   return (
@@ -98,7 +98,7 @@ export function PrivacyPage() {
 
       <div className="pp-intro">
         <p>
-          BeartanH(다희, 이하 '운영자')는 개인 사이트 beartanh.dev(이하 '사이트')를 운영하면서 「개인정보 보호법」과 관계 법령을 지켜 개인정보를 적법하게
+          BeartanH(김다희, 이하 '운영자')는 개인 사이트 beartanh.dev(이하 '사이트')를 운영하면서 「개인정보 보호법」과 관계 법령을 지켜 개인정보를 적법하게
           처리하고 안전하게 관리합니다. 「개인정보 보호법」 제30조에 따라 개인정보의 처리와 보호에 관한 절차와 기준을 알리고, 관련 고충을 빠르게 처리하기 위해
           이 처리방침을 정해 공개합니다.
         </p>
@@ -333,7 +333,7 @@ export function PrivacyPage() {
         <div className="pp-block">
           <Facts
             rows={[
-              ['성명', '다희 (BeartanH)'],
+              ['성명', '김다희 (BeartanH)'],
               ['직위', '사이트 운영자 (고충 처리도 직접 맡습니다)'],
               ['연락처', <Contact />]
             ]}

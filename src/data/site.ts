@@ -4,7 +4,7 @@ export const SITE_URL = 'https://beartanh.dev';
 export const GITHUB_URL = 'https://github.com/beartang2';
 
 /** 공개 연락 메일. 비워 두면 메일 링크를 숨기고 GitHub만 보여 줍니다 */
-export const CONTACT_EMAIL = '';
+export const CONTACT_EMAIL = 'dhkim@beartanh.dev';
 
 export { AI_AUTHOR } from '../news/schema';
 
