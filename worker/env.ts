@@ -1,0 +1,23 @@
+import type { NewsGate } from './gate';
+
+export interface Env {
+  ASSETS: Fetcher;
+  /** 올리기를 한 줄로 세우고, 멱등 키(Idempotency-Key)와 첫 응답을 하루 동안 보관하는 Durable Object (SQLite) */
+  NEWS_GATE: DurableObjectNamespace<NewsGate>;
+  NEKO_TOKEN: string;
+  GITHUB_TOKEN: string;
+  GITHUB_REPO: string; // "beartang2/beartanh-home"
+  GITHUB_BRANCH: string; // "main"
+  GITHUB_API?: string; // 시험용으로만 바꿈 (기본 https://api.github.com)
+  NEWS_AUTHOR?: string; // 기본 "네코"
+}
+
+export const SITE = 'https://beartanh.dev';
+
+/** API 응답 본문: 성공은 ok: true, 실패는 code(기계가 읽는 이유) + errors(사람·모델이 읽는 설명) */
+export interface ApiResult {
+  status: number;
+  body: Record<string, unknown>;
+}
+
+export const fail = (status: number, code: string, ...errors: string[]): ApiResult => ({ status, body: { ok: false, code, errors } });

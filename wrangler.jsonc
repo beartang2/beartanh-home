@@ -13,6 +13,15 @@
     "run_worker_first": ["/api/*"]
   },
 
+  // 글 올리기 문지기 (worker/gate.ts): 멱등 키(Idempotency-Key)와 첫 응답을 하루 보관하는 Durable Object
+  // SQLite 저장소 Durable Object는 무료 플랜에서도 됨 (하루 요청 10만 건 등 한도 안)
+  "durable_objects": {
+    "bindings": [{ "name": "NEWS_GATE", "class_name": "NewsGate" }]
+  },
+  "exports": {
+    "NewsGate": { "type": "durable-object", "storage": "sqlite" }
+  },
+
   // 비밀값(NEKO_TOKEN, GITHUB_TOKEN)은 여기 말고 `npx wrangler secret put` 또는 대시보드 → 설정 → 변수 및 비밀
   "vars": {
     "GITHUB_REPO": "beartang2/beartanh-home",
