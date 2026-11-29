@@ -10,7 +10,7 @@ export default function AboutPage() {
   return (
     <main className="wrap page page--narrow">
       <header className="page-head">
-        <h1>소개</h1>
+        <h1>About</h1>
         <p className="lead">beartanh.dev는 개발자 다희(BeartanH)가 만든 것들을 모아 두고, 개발 이야기를 적는 개인 사이트입니다.</p>
       </header>
 
@@ -34,7 +34,7 @@ export default function AboutPage() {
         <h2 id="here">이 사이트에 있는 것</h2>
         <ul className="about-list">
           <li>
-            <a href="/projects/">프로젝트</a> — 직접 만들고 운영하는 서비스와 게임입니다. 지금은{' '}
+            <a href="/projects/">Projects</a> — 직접 만들고 운영하는 서비스와 게임입니다. 지금은{' '}
             {projectsNewest.map((p, i) => (
               <span key={p.slug}>
                 {i > 0 && ', '}
@@ -44,7 +44,7 @@ export default function AboutPage() {
             가 있습니다.
           </li>
           <li>
-            <a href="/news/">글</a> — 다희가 쓰는 개발 이야기와, AI 비서 네코가 고른 게임·AI 소식입니다.
+            <a href="/news/">Blog</a> — 만들면서 배운 것과, AI 비서 네코가 고른 게임·AI 소식입니다.
           </li>
         </ul>
       </section>

@@ -11,8 +11,8 @@ export function ProjectsPage() {
   return (
     <main className="wrap page">
       <header className="page-head">
-        <h1>프로젝트</h1>
-        <p className="lead">직접 만들고 운영하는 서비스와 게임입니다. 누르면 왜 만들었는지, 어떻게 동작하는지 볼 수 있습니다.</p>
+        <h1>Projects</h1>
+        <p className="lead">아이디어에서 시작해 지금도 운영하고 있는 것들입니다. 누르면 왜 만들었는지, 어떻게 동작하는지 볼 수 있습니다.</p>
       </header>
       <div className="rows">
         {projectsNewest.map((p) => (
@@ -52,7 +52,7 @@ export function ProjectPage({ slug }: { slug: string }) {
   return (
     <main className="wrap page page--narrow">
       <p className="back">
-        <a href="/projects/">← 프로젝트</a>
+        <a href="/projects/">← Projects</a>
       </p>
       <article className="detail">
         <ProjectThumb p={p} large />
@@ -87,7 +87,7 @@ export function ProjectPage({ slug }: { slug: string }) {
       {others.length > 0 && (
         <section className="sec" aria-labelledby="others">
           <div className="sec-head">
-            <h2 id="others">다른 프로젝트</h2>
+            <h2 id="others">More projects</h2>
           </div>
           <div className="rows">
             {others.map((o) => (

@@ -123,10 +123,10 @@ export function GitHubMark({ size = 19 }: { size?: number }) {
 }
 
 const NAV: { key: NavKey; label: string; href: string; icon: () => ReactNode; count?: number }[] = [
-  { key: 'home', label: '홈', href: '/', icon: Icon.home },
-  { key: 'projects', label: '프로젝트', href: '/projects/', icon: Icon.folder, count: projects.length },
-  { key: 'news', label: '글', href: '/news/', icon: Icon.paper, count: newsIndex.length || undefined },
-  { key: 'about', label: '소개', href: '/about/', icon: Icon.user }
+  { key: 'home', label: 'Home', href: '/', icon: Icon.home },
+  { key: 'projects', label: 'Projects', href: '/projects/', icon: Icon.folder, count: projects.length },
+  { key: 'news', label: 'Blog', href: '/news/', icon: Icon.paper, count: newsIndex.length || undefined },
+  { key: 'about', label: 'About', href: '/about/', icon: Icon.user }
 ];
 
 export function SiteHeader({ route }: { route: Route }) {
@@ -226,7 +226,7 @@ export function SiteHeader({ route }: { route: Route }) {
             네코
           </p>
           <p>다희가 만들고 있는 AI 비서입니다. 이 사이트에 게임·AI 소식도 씁니다.</p>
-          <a href="/news/">최근 글 보기 →</a>
+          <a href="/news/">Blog →</a>
         </div>
       </aside>
     </>
@@ -238,9 +238,9 @@ export function Footer() {
     <footer className="wrap foot">
       <span className="mono">© 2026 BeartanH</span>
       <span className="foot-links">
-        <a href="/projects/">프로젝트</a>
-        <a href="/news/">글</a>
-        <a href="/about/">소개</a>
+        <a href="/projects/">Projects</a>
+        <a href="/news/">Blog</a>
+        <a href="/about/">About</a>
         <a href="/privacy/">개인정보 처리방침</a>
         {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}
       </span>

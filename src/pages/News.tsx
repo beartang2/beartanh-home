@@ -13,8 +13,8 @@ export function NewsPage() {
   return (
     <main className="wrap page">
       <header className="page-head">
-        <h1>글</h1>
-        <p className="lead">다희가 쓰는 개발 이야기와, AI 비서 네코가 고른 게임·AI 소식입니다. 네코가 쓴 글에는 출처를 함께 답니다.</p>
+        <h1>Blog</h1>
+        <p className="lead">만들면서 배운 것을 적고, AI 비서 네코가 고른 게임·AI 소식을 함께 올립니다. 네코가 쓴 글에는 출처를 함께 답니다.</p>
       </header>
       {newsIndex.length ? (
         <div className="rows">
@@ -47,7 +47,7 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
   return (
     <main className="wrap page page--narrow">
       <p className="back">
-        <a href="/news/">← 글</a>
+        <a href="/news/">← Blog</a>
       </p>
       <article className="article">
         <header>
@@ -93,13 +93,13 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
         <nav className="pager" aria-label="다른 글">
           {older && (
             <a href={`/news/${older.id}/`}>
-              <span className="pager-label">이전 글</span>
+              <span className="pager-label">Previous</span>
               <span>{older.title}</span>
             </a>
           )}
           {newer && (
             <a className="pager-next" href={`/news/${newer.id}/`}>
-              <span className="pager-label">다음 글</span>
+              <span className="pager-label">Next</span>
               <span>{newer.title}</span>
             </a>
           )}

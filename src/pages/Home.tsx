@@ -41,10 +41,10 @@ export default function Home() {
           </p>
           <p className="cta rise" style={{ animationDelay: '.32s' }}>
             <a className="btn btn--primary" href="/projects/">
-              프로젝트 보기 <Icon.arrowRight />
+              View projects <Icon.arrowRight />
             </a>
             <a className="btn glass" href="/news/">
-              최근 글
+              Blog
             </a>
           </p>
         </div>
@@ -58,12 +58,12 @@ export default function Home() {
       </div>
 
       <section className="wrap sec" aria-labelledby="stack">
-        <SectionHead id="stack" title="쓰는 기술" sub="분야별로 정리했습니다." />
+        <SectionHead id="stack" title="Stack" sub="게임부터 서버와 AI까지, 직접 만들 때 쓰는 기술입니다." />
         <StackTabs />
       </section>
 
       <section className="wrap sec" aria-labelledby="projects">
-        <SectionHead id="projects" title="프로젝트" sub="직접 만들고 운영하는 서비스와 게임입니다." more={{ href: '/projects/', label: '모두 보기' }} />
+        <SectionHead id="projects" title="Projects" sub="아이디어에서 시작해 지금도 운영하고 있는 서비스와 게임입니다." more={{ href: '/projects/', label: 'View all' }} />
         <div className="rows">
           {projectsNewest.slice(0, 4).map((p) => (
             <ProjectRow key={p.slug} p={p} />
@@ -74,9 +74,9 @@ export default function Home() {
       <section className="wrap sec" aria-labelledby="posts">
         <SectionHead
           id="posts"
-          title="최근 글"
-          sub="다희가 쓰는 개발 이야기와, AI 비서 네코가 고른 게임·AI 소식입니다."
-          more={posts.length ? { href: '/news/', label: '모두 보기' } : undefined}
+          title="Blog"
+          sub="만들면서 배운 것을 적고, AI 비서 네코가 고른 게임·AI 소식을 함께 올립니다."
+          more={posts.length ? { href: '/news/', label: 'View all' } : undefined}
         />
         {posts.length ? (
           <div className="rows">

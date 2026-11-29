@@ -47,7 +47,7 @@ const pages = [
   {
     path: '/projects/',
     route: { kind: 'projects' },
-    title: '프로젝트 | BeartanH',
+    title: 'Projects | BeartanH',
     description: `다희가 직접 만들고 운영하는 프로젝트 ${projects.length}개입니다. ${projects.map((p) => p.title).join(', ')}.`
   },
   ...projects.map((p) => ({
@@ -60,8 +60,8 @@ const pages = [
   {
     path: '/news/',
     route: { kind: 'news' },
-    title: '글 | BeartanH',
-    description: '다희가 쓰는 개발 이야기와, AI 비서 네코가 고른 게임·AI 소식입니다. 네코가 쓴 글에는 출처를 함께 답니다.',
+    title: 'Blog | BeartanH',
+    description: '다희가 만들면서 배운 것과, AI 비서 네코가 고른 게임·AI 소식입니다. 네코가 쓴 글에는 출처를 함께 답니다.',
     lastmod: news[0] ? kstDay(news[0].date) : undefined
   },
   ...news.map((n) => ({
@@ -76,7 +76,7 @@ const pages = [
   {
     path: '/about/',
     route: { kind: 'about' },
-    title: '소개 | BeartanH',
+    title: 'About | BeartanH',
     description: '개발자 다희(BeartanH)와 beartanh.dev를 소개합니다. AI 비서 네코가 글을 쓰고 올리는 방식과 연락처도 적어 두었습니다.'
   }
 ];
@@ -98,7 +98,7 @@ function head(html, p) {
   if (p.image) set(/<meta property="og:image" [^>]*>/, `<meta property="og:image" content="${esc(p.image)}" />`);
   const extra = [fontLink];
   if (p.jsonLd) extra.push(`<script type="application/ld+json">${scriptJson(p.jsonLd)}</script>`);
-  if (p.path.startsWith('/news/')) extra.push(`<link rel="alternate" type="application/rss+xml" title="BeartanH 글" href="${SITE}/news/feed.xml" />`);
+  if (p.path.startsWith('/news/')) extra.push(`<link rel="alternate" type="application/rss+xml" title="BeartanH Blog" href="${SITE}/news/feed.xml" />`);
   return html.replace('</head>', `${extra.join('\n')}\n</head>`);
 }
 
@@ -131,7 +131,7 @@ const items = news
   .join('\n');
 writeFileSync(
   resolve(dist, 'news/feed.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH 글</title><link>${SITE}/news/</link><description>다희가 쓰는 개발 이야기와, AI 비서 네코가 고른 게임·AI 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH Blog</title><link>${SITE}/news/</link><description>다희가 쓰는 개발 이야기와, AI 비서 네코가 고른 게임·AI 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
 );
 
 console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·글 ${news.length}·소개), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);

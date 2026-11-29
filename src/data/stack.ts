@@ -16,7 +16,7 @@ export interface StackGroup {
 export const stackGroups: StackGroup[] = [
   {
     key: 'game',
-    title: '게임',
+    title: 'Game',
     items: [
       { name: 'Unity', icon: 'unity' },
       { name: 'C#', icon: 'csharp' }
@@ -24,7 +24,7 @@ export const stackGroups: StackGroup[] = [
   },
   {
     key: 'front',
-    title: '프론트엔드',
+    title: 'Frontend',
     items: [
       { name: 'TypeScript', icon: 'typescript' },
       { name: 'React', icon: 'react' },
@@ -34,7 +34,7 @@ export const stackGroups: StackGroup[] = [
   },
   {
     key: 'back',
-    title: '백엔드',
+    title: 'Backend',
     items: [
       { name: 'Node.js', icon: 'node' },
       { name: 'Cloudflare Workers', icon: 'workers' },
@@ -63,7 +63,7 @@ export const stackGroups: StackGroup[] = [
   },
   {
     key: 'tools',
-    title: '도구',
+    title: 'Tools',
     items: [
       { name: 'VS Code', icon: 'vscode' },
       { name: 'Visual Studio', icon: 'visualstudio' },

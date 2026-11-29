@@ -439,67 +439,79 @@ button:focus-visible {
   animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* 곰 (누르면 한마디) */
+/* 곰 (누르면 글자로 바뀜) */
 .bear-toy {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  min-height: 400px;
-  padding-top: 120px;
-}
-
-.bubble-slot {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  width: min(380px, 100%);
-  transform: translateX(-50%);
-  display: flex;
   justify-content: center;
+  min-height: 340px;
 }
 
-.bubble {
-  position: relative;
-  margin: 0;
-  padding: 14px 18px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.72);
-  animation: bubble 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+/* 곰과 글이 번갈아 서는 자리. 크기를 고정해서 바뀔 때 아래 내용이 밀리지 않게 */
+.stage {
+  display: grid;
+  place-items: center;
+  width: min(380px, 100%);
+  height: 220px;
 }
 
-.bubble::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  background: rgba(255, 255, 255, 0.9);
-  border-right: 1px solid var(--glass-edge);
-  border-bottom: 1px solid var(--glass-edge);
-  transform: rotate(45deg);
-}
-
-.bubble blockquote {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.55;
+.quote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+  text-align: center;
   color: var(--ink);
+  text-wrap: balance;
 }
 
-.bubble blockquote.mono {
-  font-size: 14px;
+.quote-text {
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
-.bubble figcaption {
-  margin-top: 6px;
-  font-size: 12.5px;
+.quote--en .quote-text {
+  font-family: var(--display);
+}
+
+.quote--code .quote-text {
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--sky-deep);
+}
+
+.quote--l .quote-text { font-size: 30px; }
+.quote--m .quote-text { font-size: 24px; }
+.quote--s .quote-text { font-size: 19px; line-height: 1.35; }
+.quote--code.quote--l .quote-text,
+.quote--code.quote--m .quote-text { font-size: 21px; }
+
+.quote-by {
+  font-size: 13px;
   color: var(--sub);
-  text-align: right;
+}
+
+.morph {
+  animation: morph 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.bear-body.morph {
+  animation: morph 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) both, float 7s ease-in-out 0.55s infinite;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .bear-btn {
@@ -519,10 +531,6 @@ button:focus-visible {
 .bear-body {
   display: block;
   animation: float 7s ease-in-out infinite;
-}
-
-.bear-body.bear-pop {
-  animation: pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1), float 7s ease-in-out 0.55s infinite;
 }
 
 .bear--big {
@@ -556,6 +564,11 @@ button:focus-visible {
   margin-top: 8px;
   border-radius: 50%;
   background: rgba(31, 42, 54, 0.08);
+  transition: opacity 0.4s;
+}
+
+.bear-shadow--faint {
+  opacity: 0.35;
 }
 
 .bear-hint {
@@ -1199,21 +1212,15 @@ button:focus-visible {
   50% { transform: translateY(-8px); }
 }
 
-@keyframes pop {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.12) rotate(-4deg); }
-  70% { transform: scale(0.96) rotate(2deg); }
-  100% { transform: scale(1); }
+@keyframes morph {
+  0% { opacity: 0; transform: scale(0.7); filter: blur(10px); }
+  60% { opacity: 1; transform: scale(1.04); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 
 @keyframes spark {
   0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-30px) scale(0.4); }
   100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1); }
-}
-
-@keyframes bubble {
-  from { opacity: 0; transform: translateY(8px) scale(0.96); }
-  to { opacity: 1; transform: none; }
 }
 
 /* ---------- 좁은 화면 ---------- */
@@ -1256,9 +1263,16 @@ button:focus-visible {
   }
 
   .bear-toy {
-    min-height: 300px;
-    padding-top: 96px;
+    min-height: 290px;
   }
+
+  .stage {
+    height: 190px;
+  }
+
+  .quote--l .quote-text { font-size: 26px; }
+  .quote--m .quote-text { font-size: 21px; }
+  .quote--s .quote-text { font-size: 17px; }
 
   .bear--big {
     width: 170px;
@@ -1328,9 +1342,9 @@ button:focus-visible {
   .rise,
   .caret,
   .bear-body,
-  .bear-body.bear-pop,
+  .bear-body.morph,
+  .morph,
   .bear-hint,
-  .bubble,
   .stack-grid li {
     animation: none;
   }
