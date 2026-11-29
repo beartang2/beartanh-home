@@ -83,14 +83,6 @@ export const Icon = {
       <rect x="2" y="4" width="20" height="16" rx="2" />
     </Svg>
   ),
-  cat: () => (
-    <Svg size={18}>
-      <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z" />
-      <path d="M8 14v.5" />
-      <path d="M16 14v.5" />
-      <path d="M11.25 16.25h1.5L12 17l-.75-.75Z" />
-    </Svg>
-  ),
   arrowRight: () => (
     <Svg size={18}>
       <path d="M5 12h14" />
@@ -266,16 +258,6 @@ export function SiteHeader({ route }: { route: Route }) {
               {CONTACT_EMAIL}
             </a>
           )}
-        </div>
-        <div className="drawer-neko">
-          <p className="drawer-neko-title">
-            <Icon.cat />
-            유르미
-          </p>
-          <p>
-            <span className="sent">다희가 만들고 있는 AI 비서 네코입니다.</span> <span className="sent">이 사이트에 게임·AI 소식도 씁니다.</span>
-          </p>
-          <a href="/news/">Blog →</a>
         </div>
         <a className="drawer-privacy" href="/privacy/">
           개인정보 처리방침
