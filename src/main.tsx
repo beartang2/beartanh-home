@@ -26,9 +26,21 @@ function PreviewApp() {
       const a = (e.target as Element | null)?.closest?.('a');
       const href = a?.getAttribute('href');
       if (!a || !href || !href.startsWith('/') || href.startsWith('//') || a.target === '_blank') return;
+      // 개인정보 처리방침은 아직 예전 정적 페이지라 실제 사이트로 (새 탭)
+      if (href === '/privacy/') {
+        a.href = 'https://beartanh.dev/privacy/';
+        a.target = '_blank';
+        return;
+      }
       e.preventDefault();
-      if (href === '/privacy/') return void window.open('https://beartanh.dev/privacy/', '_blank', 'noopener');
-      location.hash = href;
+      // 아티팩트 안에서는 해시가 바깥 주소와 안 맞을 수 있어서, 화면은 상태로 바꾸고 해시는 되는 만큼만
+      setPath(href);
+      window.scrollTo(0, 0);
+      try {
+        history.replaceState(null, '', `#${href}`);
+      } catch {
+        /* 무시 */
+      }
     };
     window.addEventListener('hashchange', onHash);
     document.addEventListener('click', onClick);
