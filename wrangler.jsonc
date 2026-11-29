@@ -30,7 +30,7 @@
     // 글쓰기 페이지(/write/) 로그인 — Cloudflare Access (docs/write.md). 비밀값이 아님
     // 팀 도메인 "https://<팀 이름>.cloudflareaccess.com", AUD는 Access 앱의 Application Audience (AUD) Tag
     // 둘이 비어 있으면 관리 API는 503(설정 전)으로 답하고 아무것도 하지 않음
-    "ACCESS_TEAM_DOMAIN": "https://beartanh-mainsite.cloudflareaccess.com",
+    "ACCESS_TEAM_DOMAIN": "https://fancy-shadow-a452.cloudflareaccess.com",
     "ACCESS_AUD": "9000073b22170bdeb973046e3adf1be1dfb663eb7dd0c28ca09cb32ba63b0175",
     "OWNER_EMAIL": "dhkim@beartanh.dev"
   },
