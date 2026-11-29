@@ -1,22 +1,24 @@
 /**
- * 목록 위 검색바(유리) + 간단한 필터(칩) + 결과 개수 — src/lib/listQuery.ts와 같이 씀
- * 필터는 고를 값이 두 개 이상일 때만 보임. 칩은 여러 개 고를 수 있고(같은 줄은 '또는'), 줄끼리는 '그리고'
+ * 목록 위 도구 한 줄: 검색바(유리) + 필터 드롭다운(유리 알약) — src/lib/listQuery.ts와 같이 씀
+ *  - 필터는 칩을 늘어놓지 않고 드롭다운 하나씩 (고르지 않으면 '모든 …'). 고를 값이 두 개 이상일 때만 보임
+ *  - 드롭다운은 브라우저 기본 선택창(<select>)이라 폰에서는 폰 선택 화면이 뜸
+ *  - 검색·필터를 쓸 때만 아래에 결과 개수와 지우기가 나옴
  */
-import type { ReactNode } from 'react';
 import { Icon } from './Chrome';
 import type { Selected } from '../lib/listQuery';
 
 export interface FilterGroup {
   key: string;
+  /** 고르지 않았을 때 보이는 이름의 뒷부분 ('종류' → '모든 종류') */
   label: string;
-  options: { value: string; label: ReactNode; count: number }[];
+  options: { value: string; label: string; count: number }[];
 }
 
 export function ListTools({
   q,
   setQ,
   sel,
-  toggle,
+  setOne,
   reset,
   active,
   groups,
@@ -28,7 +30,7 @@ export function ListTools({
   q: string;
   setQ: (s: string) => void;
   sel: Selected;
-  toggle: (key: string, value: string) => void;
+  setOne: (key: string, value: string) => void;
   reset: () => void;
   active: boolean;
   groups: FilterGroup[];
@@ -40,37 +42,43 @@ export function ListTools({
   const visible = groups.filter((g) => g.options.length > 1);
   return (
     <div className="list-tools">
-      <div className="search glass">
-        <Icon.search />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} enterKeyHint="search" />
-        {q && (
-          <button type="button" className="search-clear" aria-label="검색어 지우기" onClick={() => setQ('')}>
-            <Icon.close />
-          </button>
-        )}
-      </div>
-      {visible.map((g) => (
-        <div className="filter-row" role="group" aria-label={g.label} key={g.key}>
-          <span className="filter-label">{g.label}</span>
-          {g.options.map((o) => {
-            const on = (sel[g.key] ?? []).includes(o.value);
-            return (
-              <button type="button" key={o.value} className={on ? 'fchip is-on' : 'fchip'} aria-pressed={on} onClick={() => toggle(g.key, o.value)}>
-                {o.label}
-                <span className="fchip-n mono">{o.count}</span>
-              </button>
-            );
-          })}
+      <div className="list-bar">
+        <div className="search glass">
+          <Icon.search />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} enterKeyHint="search" />
+          {q && (
+            <button type="button" className="search-clear" aria-label="검색어 지우기" onClick={() => setQ('')}>
+              <Icon.close />
+            </button>
+          )}
         </div>
-      ))}
-      <p className="list-count" aria-live="polite">
-        {active ? `${unit} ${total}개 중 ${shown}개` : `${unit} ${total}개`}
-        {active && (
+        {visible.map((g) => {
+          const cur = sel[g.key]?.[0] ?? '';
+          return (
+            <label key={g.key} className={cur ? 'pick glass is-on' : 'pick glass'}>
+              <select value={cur} onChange={(e) => setOne(g.key, e.target.value)} aria-label={g.label}>
+                <option value="">모든 {g.label}</option>
+                {g.options.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <svg className="pick-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </label>
+          );
+        })}
+      </div>
+      {active && (
+        <p className="list-count" aria-live="polite">
+          {`${unit} ${total}개 중 ${shown}개`}
           <button type="button" className="link-btn" onClick={reset}>
-            검색·필터 지우기
+            지우기
           </button>
-        )}
-      </p>
+        </p>
+      )}
     </div>
   );
 }

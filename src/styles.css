@@ -2403,7 +2403,7 @@ textarea.wi {
   align-items: center;
   gap: 10px;
   min-width: 0;
-  max-width: 560px;
+  max-width: 520px;
   height: 50px;
   padding: 0 8px 0 18px;
   border-radius: 16px;
@@ -2454,51 +2454,60 @@ textarea.wi {
   color: var(--ink);
 }
 
-.filter-row {
+.list-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 10px;
 }
 
-.filter-label {
-  min-width: 3.5em;
-  margin-right: 4px;
-  font-size: 13px;
-  font-weight: 700;
+.list-bar .search {
+  flex: 1 1 320px;
+}
+
+/* 필터 드롭다운: 유리 알약 + 브라우저 기본 선택창 */
+.pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  border-radius: 16px;
+  color: var(--ink-2);
+}
+
+.pick select {
+  height: 100%;
+  padding: 0 40px 0 18px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+}
+
+.pick:focus-within {
+  outline: 2px solid var(--sky);
+  outline-offset: 1px;
+}
+
+.pick-chev {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
   color: var(--sub);
 }
 
-.fchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(31, 42, 54, 0.05);
-  color: var(--ink-2);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+.pick.is-on {
+  color: var(--sky-deep);
 }
 
-.fchip:hover {
-  background: rgba(31, 42, 54, 0.09);
-}
-
-.fchip.is-on {
-  background: var(--sky);
-  color: #fff;
-}
-
-.fchip-n {
-  font-size: 11px;
-  font-weight: 500;
-  opacity: 0.7;
+.pick.is-on .pick-chev {
+  color: var(--sky);
 }
 
 .list-count {
@@ -2520,8 +2529,18 @@ textarea.wi {
     max-width: none;
   }
 
-  .filter-label {
+  .list-bar .search {
+    flex-basis: 100%;
+  }
+
+  .pick {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .pick select {
     width: 100%;
     min-width: 0;
+    text-overflow: ellipsis;
   }
 }

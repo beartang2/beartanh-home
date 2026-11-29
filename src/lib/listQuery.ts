@@ -76,10 +76,14 @@ export function useListQuery(keys: string[]) {
       return { ...s, [key]: cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value] };
     });
   }, []);
+  /** 하나만 고르는 필터(드롭다운): 빈 값이면 전체 */
+  const setOne = useCallback((key: string, value: string) => {
+    setSel((s) => ({ ...s, [key]: value ? [value] : [] }));
+  }, []);
   const reset = useCallback(() => {
     setQ('');
     setSel({});
   }, []);
   const active = useMemo(() => !!q.trim() || Object.values(sel).some((v) => v.length > 0), [q, sel]);
-  return { q, setQ, sel, toggle, reset, active };
+  return { q, setQ, sel, toggle, setOne, reset, active };
 }

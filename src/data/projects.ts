@@ -40,7 +40,7 @@ export const projects: Project[] = [
     title: 'beartanh.dev',
     date: '2026.10',
     status: 'live',
-    tagline: '만든 것들을 모아 두는 곳',
+    tagline: '기초적인 사이트',
     summary: '지금 보고 계신 이 사이트입니다. 직접 만든 프로젝트를 모아 두고, 개발 이야기와 AI 비서 네코 유르미가 고른 소식을 올립니다.',
     stack: ['React', 'Vite', 'Cloudflare Workers'],
     url: 'https://beartanh.dev/',

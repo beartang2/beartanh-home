@@ -26,7 +26,7 @@ export function NewsPage() {
       label: '종류',
       options: (['devlog', 'news'] as const).filter((k) => kinds.has(k)).map((k) => ({ value: k, label: k === 'news' ? 'News' : 'Devlog', count: kinds.get(k)! }))
     },
-    { key: 'tag', label: '태그', options: countBy(newsIndex, (n) => n.tags).slice(0, 12).map(([v, c]) => ({ value: v, label: v, count: c })) }
+    { key: 'tag', label: '태그', options: countBy(newsIndex, (n) => n.tags).map(([v, c]) => ({ value: v, label: v, count: c })) }
   ];
   return (
     <main className="wrap page">
