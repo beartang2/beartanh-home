@@ -500,33 +500,27 @@ h3,
   letter-spacing: -0.02em;
 }
 
-.quote--en .quote-text {
-  font-family: var(--display);
-}
-
+/* 코드는 덩어리째 가운데, 줄은 왼쪽 정렬 (편집기처럼) */
 .quote--code .quote-text {
+  text-align: left;
   font-family: var(--mono);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--sky-deep);
 }
 
-/* 줄은 직접 나눈 자리에서만 바뀜 (BearToy의 lines). 화면이 아주 좁을 때만 낱말 단위로 한 번 더 */
-.quote-line {
+/* 코드는 세미콜론에서만 줄을 바꾸고(BearToy codeLines) 그 밖에는 바꾸지 않음. 글은 화면 폭에 맞춰 자연스럽게 */
+.code-line {
   display: block;
+  white-space: pre;
 }
 
 .quote--l .quote-text { font-size: 30px; }
 .quote--m .quote-text { font-size: 24px; }
 .quote--s .quote-text { font-size: 20px; line-height: 1.4; }
-.quote--code.quote--l .quote-text,
-.quote--code.quote--m .quote-text { font-size: 21px; }
-.quote--code.quote--s .quote-text { font-size: 17px; }
-
-.quote-by {
-  font-size: 13px;
-  color: var(--sub);
-}
+.quote--code.quote--l .quote-text { font-size: 21px; }
+.quote--code.quote--m .quote-text { font-size: 18px; }
+.quote--code.quote--s .quote-text { font-size: 15px; }
 
 .morph {
   animation: morph 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
@@ -1313,8 +1307,10 @@ h3,
 
   .quote--l .quote-text { font-size: 26px; }
   .quote--m .quote-text { font-size: 21px; }
-  .quote--s .quote-text { font-size: 17px; }
-  .quote--code.quote--s .quote-text { font-size: 15px; }
+  .quote--s .quote-text { font-size: 18px; }
+  .quote--code.quote--l .quote-text { font-size: 19px; }
+  .quote--code.quote--m .quote-text { font-size: 16px; }
+  .quote--code.quote--s .quote-text { font-size: 14px; }
 
   .bear--big {
     width: 170px;
