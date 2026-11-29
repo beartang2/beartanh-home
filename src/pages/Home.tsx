@@ -75,7 +75,7 @@ export default function Home() {
         <SectionHead
           id="posts"
           title="Blog"
-          sub="만들면서 배운 것을 적고, AI 비서 네코 유르미가 고른 게임·AI 소식을 함께 올립니다."
+          sub="만들면서 배운 것을 적고, AI 비서 네코 유르미가 고른 게임·IT 소식을 함께 올립니다."
           more={posts.length ? { href: '/news/', label: 'View all' } : undefined}
         />
         {posts.length ? (

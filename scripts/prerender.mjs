@@ -40,7 +40,7 @@ const pages = [
     path: '/',
     route: { kind: 'home' },
     title: 'BeartanH — 게임과 웹 서비스를 만드는 개발자 다희',
-    description: '게임과 웹 서비스를 만드는 개발자 다희(BeartanH)의 사이트입니다. 직접 만들고 운영하는 프로젝트와, 개발 이야기·게임·AI 소식을 올립니다.',
+    description: '게임과 웹 서비스를 만드는 개발자 다희(BeartanH)의 사이트입니다. 직접 만들고 운영하는 프로젝트와, 개발 이야기·게임·IT 소식을 올립니다.',
     jsonLd: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'BeartanH', alternateName: ['beartanh.dev', '베어탄'], url: `${SITE}/` },
     lastmod: news[0] ? kstDay(news[0].date) : undefined
   },
@@ -61,7 +61,7 @@ const pages = [
     path: '/news/',
     route: { kind: 'news' },
     title: 'Blog | BeartanH',
-    description: '다희가 만들면서 배운 것과, AI 비서 네코 유르미가 고른 게임·AI 소식입니다. 유르미가 쓴 글에는 출처를 함께 답니다.',
+    description: '다희가 만들면서 배운 것과, AI 비서 네코 유르미가 고른 게임·IT 소식입니다. 유르미가 쓴 글에는 출처를 함께 답니다.',
     lastmod: news[0] ? kstDay(news[0].date) : undefined
   },
   ...news.map((n) => ({
@@ -158,7 +158,7 @@ const items = news
   .join('\n');
 writeFileSync(
   resolve(dist, 'news/feed.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH Blog</title><link>${SITE}/news/</link><description>다희가 쓰는 개발 이야기와, AI 비서 네코 유르미가 고른 게임·AI 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH Blog</title><link>${SITE}/news/</link><description>다희가 쓰는 개발 이야기와, AI 비서 네코 유르미가 고른 게임·IT 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
 );
 
 console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·글 ${news.length}·소개·개인정보 처리방침·404), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);

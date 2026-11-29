@@ -59,8 +59,8 @@ export const projects: Project[] = [
       '친구들 단톡방 봇으로 시작한 확률 강화 웹게임입니다. 무기를 강화하다 깨지면 처음부터 다시 하고, 파티 레이드·채굴·랭킹으로 같이 즐깁니다.',
     stack: ['Node.js', 'Supabase', 'Vercel'],
     url: 'https://ganghwa.beartanh.dev/',
-    tint: '#E5DCCB',
-    mark: 'gamepad',
+    image: '/projects/ganghwa-rpg.png',
+    tint: '#211B17',
     why: ['친구들 단톡방에서 돌리던 강화 봇이 생각보다 오래 사랑받아서, 웹에서도 같이 즐길 수 있게 게임으로 키웠습니다.'],
     how: [
       '무기를 강화할수록 성공 확률은 내려가고, 깨지면 처음부터 다시 시작합니다. 버튼 한 번이 주는 긴장감이 핵심입니다.',
