@@ -26,7 +26,7 @@
   "vars": {
     "GITHUB_REPO": "beartang2/beartanh-home",
     "GITHUB_BRANCH": "main",
-    "NEWS_AUTHOR": "네코"
+    "NEWS_AUTHOR": "유르미"
   },
 
   // 루트 도메인을 이 Worker에 연결 (DNS 레코드와 인증서를 Cloudflare가 자동 생성)

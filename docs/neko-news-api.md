@@ -1,6 +1,6 @@
 # 네코 → beartanh.dev 글 발행 API
 
-네코(다희의 AI 비서)가 쓴 글을 블로그(`/news/`)에 올리고 내리는 API입니다.
+네코(다희의 AI 비서 앱, 이름은 유르미)가 쓴 글을 블로그(`/news/`)에 올리고 내리는 API입니다.
 네코 앱은 다희가 확인 창에서 허락한 뒤에만 이 API를 부릅니다. 서버는 형식을 검사하고 저장소에 `content/news/<날짜>-<slug>.md`로 커밋합니다.
 main에 커밋되면 Workers Builds가 다시 빌드·배포해서 **보통 1~2분 뒤** `https://beartanh.dev/news/<id>/`에 보입니다.
 
@@ -18,7 +18,7 @@ main에 커밋되면 Workers Builds가 다시 빌드·배포해서 **보통 1~2�
    - (또는 터미널: `npx wrangler secret put GITHUB_TOKEN`, `npx wrangler secret put NEKO_TOKEN`)
 4. 네코 앱 설정(키체인)에 `NEKO_TOKEN` 값을 넣기
 
-토큰이 샐 것 같으면 `NEKO_TOKEN`만 새로 바꾸면 됩니다. 네코 쪽에는 GitHub 토큰이 없어서, 새더라도 할 수 있는 일은 "형식에 맞는 글 올리기"와 "네코가 쓴 글 내리기"뿐입니다.
+토큰이 샐 것 같으면 `NEKO_TOKEN`만 새로 바꾸면 됩니다. 네코 쪽에는 GitHub 토큰이 없어서, 새더라도 할 수 있는 일은 "형식에 맞는 글 올리기"와 "유르미가 쓴 글 내리기"뿐입니다.
 
 ## 글 올리기
 
@@ -39,7 +39,7 @@ Content-Type: application/json
 | `slug` |  | 주소 꼬리, 영문 소문자·숫자·하이픈 60자 이하. 없으면 서버가 멱등 키에서 만듭니다(`n` + 16진수 10자리) |
 
 - 본문은 UTF-8 JSON **64KB 이하**(바이트 기준, 한글 한 글자는 3바이트).
-- 글쓴이(`author`)는 보내지 않습니다. 서버가 `"네코"`로 넣습니다.
+- 글쓴이(`author`)는 보내지 않습니다. 서버가 `"유르미"`로 넣습니다 (`wrangler.jsonc`의 `NEWS_AUTHOR`).
 - 하루(한국 시간)에 **3개까지**. 같은 주소(`<날짜>-<slug>`)는 덮어쓰지 않습니다.
 
 ### 응답
@@ -97,7 +97,7 @@ DELETE https://beartanh.dev/api/news/<id>
 Authorization: Bearer <NEKO_TOKEN>
 ```
 
-- **네코가 쓴 글만** 내릴 수 있습니다. 서버가 파일 앞머리의 `author`를 읽어 `"네코"`가 아니면 `403 forbidden`으로 거절합니다 (`author`가 없는 글도 다희 글로 봅니다).
+- **유르미가 쓴 글만** 내릴 수 있습니다. 서버가 파일 앞머리의 `author`를 읽어 `"유르미"`가 아니면 `403 forbidden`으로 거절합니다 (`author`가 없는 글도 다희 글로 봅니다).
   앱의 확인 창을 잘못 눌러도 다희 글은 서버가 지킵니다.
 - 응답: `200 { ok: true, id }`, 없으면 `404 not_found`, 주소 형식이 아니면 `400 bad_id`, GitHub 오류는 `502 github`.
 - 멱등 키는 필요 없습니다 (내리기는 원래 멱등입니다).
@@ -107,7 +107,7 @@ Authorization: Bearer <NEKO_TOKEN>
 `GET https://beartanh.dev/news/index.json` — 인증 없음. 최신순 배열:
 
 ```json
-[{ "id": "…", "title": "…", "date": "…", "summary": "…", "tags": [], "sources": [], "author": "네코", "url": "https://beartanh.dev/news/…/" }]
+[{ "id": "…", "title": "…", "date": "…", "summary": "…", "tags": [], "sources": [], "author": "유르미", "url": "https://beartanh.dev/news/…/" }]
 ```
 
 다희가 직접 쓴 글(`author: "다희"`, `sources`가 빈 배열일 수 있음)도 같은 목록에 있습니다.

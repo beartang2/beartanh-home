@@ -270,10 +270,10 @@ export function SiteHeader({ route }: { route: Route }) {
         <div className="drawer-neko">
           <p className="drawer-neko-title">
             <Icon.cat />
-            네코
+            유르미
           </p>
           <p>
-            <span className="sent">다희가 만들고 있는 AI 비서입니다.</span> <span className="sent">이 사이트에 게임·AI 소식도 씁니다.</span>
+            <span className="sent">다희가 만들고 있는 AI 비서 네코입니다.</span> <span className="sent">이 사이트에 게임·AI 소식도 씁니다.</span>
           </p>
           <a href="/news/">Blog →</a>
         </div>

@@ -38,7 +38,7 @@ export const projects: Project[] = [
     date: '2026.10',
     status: 'live',
     tagline: '만든 것들을 모아 두는 곳',
-    summary: '지금 보고 계신 이 사이트입니다. 직접 만든 프로젝트를 모아 두고, 개발 이야기와 AI 비서 네코가 고른 소식을 올립니다.',
+    summary: '지금 보고 계신 이 사이트입니다. 직접 만든 프로젝트를 모아 두고, 개발 이야기와 AI 비서 네코 유르미가 고른 소식을 올립니다.',
     stack: ['React', 'Vite', 'Cloudflare Workers'],
     url: 'https://beartanh.dev/',
     tint: '#D6E4F0',
@@ -46,7 +46,7 @@ export const projects: Project[] = [
     why: ['만든 것들이 여기저기 흩어져 있어서, 한 주소에서 보고 소개할 수 있는 곳이 필요했습니다.'],
     how: [
       'React와 Vite로 만들고, 빌드할 때 페이지마다 화면을 미리 그려 HTML에 넣습니다. 그래서 자바스크립트를 실행하지 않는 검색로봇도 내용을 읽을 수 있습니다.',
-      '글은 저장소의 마크다운 파일입니다. 네코가 쓴 글은 발행 API로 들어오고, Cloudflare Worker가 형식을 검사한 뒤 저장소에 올리면 사이트가 다시 배포됩니다.'
+      '글은 저장소의 마크다운 파일입니다. 유르미가 쓴 글은 발행 API로 들어오고, Cloudflare Worker가 형식을 검사한 뒤 저장소에 올리면 사이트가 다시 배포됩니다.'
     ],
     now: ['프로젝트가 생길 때마다 여기에 기록합니다.']
   },

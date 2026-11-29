@@ -15,8 +15,8 @@ export function NewsPage() {
       <header className="page-head">
         <h1>Blog</h1>
         <p className="lead">
-          <span className="sent">만들면서 배운 것을 적고, AI 비서 네코가 고른 게임·AI 소식을 함께 올립니다.</span>{' '}
-          <span className="sent">네코가 쓴 글에는 출처를 함께 답니다.</span>
+          <span className="sent">만들면서 배운 것을 적고, AI 비서 네코 유르미가 고른 게임·AI 소식을 함께 올립니다.</span>{' '}
+          <span className="sent">유르미가 쓴 글에는 출처를 함께 답니다.</span>
         </p>
       </header>
       {newsIndex.length ? (
@@ -88,7 +88,7 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
         )}
         {byAi && (
           <aside className="disclosure">
-            <span className="sent">이 글은 다희가 만든 AI 비서 네코가 쓰고, 다희가 확인한 뒤 올렸습니다.</span>{' '}
+            <span className="sent">이 글은 다희가 만든 AI 비서 네코 유르미가 쓰고, 다희가 확인한 뒤 올렸습니다.</span>{' '}
             <span className="sent">틀린 내용이 있을 수 있으니 중요한 내용은 출처에서 확인해 주십시오.</span>
           </aside>
         )}

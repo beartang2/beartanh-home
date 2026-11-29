@@ -9,7 +9,7 @@ export interface Env {
   GITHUB_REPO: string; // "beartang2/beartanh-home"
   GITHUB_BRANCH: string; // "main"
   GITHUB_API?: string; // 시험용으로만 바꿈 (기본 https://api.github.com)
-  NEWS_AUTHOR?: string; // 기본 "네코"
+  NEWS_AUTHOR?: string; // 기본 "유르미" (AI 비서 네코의 이름)
 }
 
 export const SITE = 'https://beartanh.dev';
