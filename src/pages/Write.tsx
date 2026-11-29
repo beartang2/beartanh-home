@@ -15,6 +15,8 @@ import { newsDateLabel } from '../news/types';
 import { ApiError, realApi, type Post, type PostPayload, type PostSummary, type WriteApi } from '../write/api';
 import { fakeApi } from '../write/fake';
 import { makeThumbnail } from '../write/image';
+import { countBy, ListTools, NoMatch, type FilterGroup } from '../components/ListTools';
+import { matches, pass, useListQuery } from '../lib/listQuery';
 
 const api: WriteApi = import.meta.env.MODE === 'preview' ? fakeApi : realApi;
 
@@ -180,6 +182,15 @@ function PostList({
   onRemoved: (id: string) => void;
 }) {
   const [confirm, setConfirm] = useState<string | null>(null);
+  const L = useListQuery(['author', 'state']);
+  const stateOf = (p: PostSummary) => (p.live ? 'live' : 'wait');
+  const shown = posts.filter(
+    (p) => matches(L.q, p.title, p.summary, p.id) && pass(L.sel, 'author', p.author ?? '') && pass(L.sel, 'state', stateOf(p))
+  );
+  const groups: FilterGroup[] = [
+    { key: 'author', label: '글쓴이', options: countBy(posts, (p) => p.author ?? '').filter(([v]) => v).map(([v, c]) => ({ value: v, label: v, count: c })) },
+    { key: 'state', label: '상태', options: countBy(posts, stateOf).map(([v, c]) => ({ value: v, label: v === 'live' ? '사이트에 있음' : '배포 기다림', count: c })) }
+  ];
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const remove = async (id: string) => {
@@ -216,11 +227,14 @@ function PostList({
         </button>
       </div>
       {err && <p className="write-notice write-notice--bad">{err}</p>}
+      {posts.length > 0 && <ListTools {...L} groups={groups} placeholder="제목·요약·주소로 찾기" total={posts.length} shown={shown.length} unit="글" />}
       {posts.length === 0 ? (
         <p className="write-state">아직 글이 없습니다. 첫 글을 써 보십시오.</p>
+      ) : shown.length === 0 ? (
+        <NoMatch reset={L.reset} />
       ) : (
         <ul className="write-list">
-          {posts.map((p) => (
+          {shown.map((p) => (
             <li key={p.id} className="write-item">
               <span className="thumb write-thumb">
                 {p.thumbnail && p.live ? <img src={imgSrc(p.thumbnail)} alt="" loading="lazy" /> : p.thumbnail ? <Icon.image /> : <Icon.paper />}

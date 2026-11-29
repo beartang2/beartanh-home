@@ -3,6 +3,8 @@
 // 글(why·how)은 '~니다' 말투로 짧게. 대표 이미지는 public/projects/<slug>.png (없으면 tint 바탕 + mark)
 
 export type ProjectStatus = 'live' | 'wip' | 'archived';
+/** 분야 — 프로젝트 목록의 필터 */
+export type ProjectKind = 'game' | 'web';
 
 export interface Project {
   /** 아카이브 번호. P-000부터 순서대로 */
@@ -13,6 +15,7 @@ export interface Project {
   /** 시작 또는 공개 시점. "2026" 또는 "2026.10" */
   date: string;
   status: ProjectStatus;
+  kind: ProjectKind;
   /** 목록에 한 줄 */
   tagline: string;
   /** 상세 첫 문단 · 검색 설명 */
@@ -33,6 +36,7 @@ export const projects: Project[] = [
   {
     id: 'P-000',
     slug: 'beartanh-dev',
+    kind: 'web',
     title: 'beartanh.dev',
     date: '2026.10',
     status: 'live',
@@ -51,6 +55,7 @@ export const projects: Project[] = [
   {
     id: 'P-001',
     slug: 'ganghwa-rpg',
+    kind: 'game',
     title: '강화 RPG',
     date: '2026.08',
     status: 'live',
@@ -70,6 +75,7 @@ export const projects: Project[] = [
   {
     id: 'P-002',
     slug: 'jjimhalkka',
+    kind: 'web',
     title: '찜할까?',
     date: '2026.10',
     status: 'live',
@@ -97,6 +103,11 @@ export const projectsNewest = [...projects].reverse();
 export const findProject = (slug: string) => projects.find((p) => p.slug === slug) ?? null;
 
 export const projectPath = (p: Pick<Project, 'slug'>) => `/projects/${p.slug}/`;
+
+export const kindLabel: Record<ProjectKind, string> = {
+  game: '게임',
+  web: '웹 서비스'
+};
 
 export const statusLabel: Record<ProjectStatus, string> = {
   live: '운영 중',

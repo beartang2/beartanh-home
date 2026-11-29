@@ -44,7 +44,7 @@ export default function Home() {
               View projects <Icon.arrowRight />
             </a>
             <a className="btn glass" href="/news/">
-              Blog
+              Devlog &amp; News
             </a>
           </p>
         </div>
@@ -74,8 +74,8 @@ export default function Home() {
       <section className="wrap sec" aria-labelledby="posts">
         <SectionHead
           id="posts"
-          title="Blog"
-          sub="만들면서 배운 것을 적고, AI 비서 네코 유르미가 고른 게임·IT 소식을 함께 올립니다."
+          title="Devlog & News"
+          sub="만들면서 배운 것을 적는 개발기와, AI 비서 네코 유르미가 고른 게임·IT 소식입니다."
           more={posts.length ? { href: '/news/', label: 'View all' } : undefined}
         />
         {posts.length ? (

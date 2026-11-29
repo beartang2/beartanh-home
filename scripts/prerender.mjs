@@ -60,8 +60,8 @@ const pages = [
   {
     path: '/news/',
     route: { kind: 'news' },
-    title: 'Blog | BeartanH',
-    description: '다희가 만들면서 배운 것과, AI 비서 네코 유르미가 고른 게임·IT 소식입니다.',
+    title: 'Devlog & News | BeartanH',
+    description: '다희가 만들면서 배운 것을 적는 개발기와, AI 비서 네코 유르미가 고른 게임·IT 소식입니다.',
     lastmod: news[0] ? kstDay(news[0].date) : undefined
   },
   ...news.map((n) => ({
@@ -133,7 +133,7 @@ function head(html, p) {
   if (p.image) set(/<meta property="og:image" [^>]*>/, `<meta property="og:image" content="${esc(p.image)}" />`);
   const extra = [fontLink];
   if (p.jsonLd) extra.push(`<script type="application/ld+json">${scriptJson(p.jsonLd)}</script>`);
-  if (p.path.startsWith('/news/')) extra.push(`<link rel="alternate" type="application/rss+xml" title="BeartanH Blog" href="${SITE}/news/feed.xml" />`);
+  if (p.path.startsWith('/news/')) extra.push(`<link rel="alternate" type="application/rss+xml" title="BeartanH Devlog &amp; News" href="${SITE}/news/feed.xml" />`);
   return html.replace('</head>', `${extra.join('\n')}\n</head>`);
 }
 
@@ -168,7 +168,7 @@ const items = news
   .join('\n');
 writeFileSync(
   resolve(dist, 'news/feed.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH Blog</title><link>${SITE}/news/</link><description>다희가 쓰는 개발 이야기와, AI 비서 네코 유르미가 고른 게임·IT 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH Devlog &amp; News</title><link>${SITE}/news/</link><description>다희가 쓰는 개발기와, AI 비서 네코 유르미가 고른 게임·IT 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
 );
 
 console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·글 ${news.length}·소개·개인정보 처리방침·글쓰기·404), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);

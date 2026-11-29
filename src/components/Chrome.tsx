@@ -142,6 +142,12 @@ export const Icon = {
       <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
     </Svg>
   ),
+  search: () => (
+    <Svg size={18}>
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </Svg>
+  ),
   image: () => (
     <Svg size={26}>
       <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
@@ -171,7 +177,7 @@ export function GitHubMark({ size = 19 }: { size?: number }) {
 const NAV: { key: NavKey; label: string; href: string; icon: () => ReactNode; count?: number }[] = [
   { key: 'home', label: 'Home', href: '/', icon: Icon.home },
   { key: 'projects', label: 'Projects', href: '/projects/', icon: Icon.folder, count: projects.length },
-  { key: 'news', label: 'Blog', href: '/news/', icon: Icon.paper, count: newsIndex.length || undefined },
+  { key: 'news', label: 'Devlog & News', href: '/news/', icon: Icon.paper, count: newsIndex.length || undefined },
   { key: 'about', label: 'About', href: '/about/', icon: Icon.user }
 ];
 
@@ -287,7 +293,7 @@ export function Footer() {
       <span className="mono">© 2026 BeartanH</span>
       <span className="foot-links">
         <a href="/projects/">Projects</a>
-        <a href="/news/">Blog</a>
+        <a href="/news/">Devlog &amp; News</a>
         <a href="/about/">About</a>
         {/* 미리보기(아티팩트)에선 주소를 칠 수 없어서 글쓰기 페이지로 가는 길을 둠. 실제 사이트엔 없음 */}
         {import.meta.env.MODE === 'preview' && <a href="/write/">Write</a>}

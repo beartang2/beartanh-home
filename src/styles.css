@@ -2388,3 +2388,140 @@ textarea.wi {
     padding-left: 14px;
   }
 }
+
+/* ---------- 목록 검색·필터 (Devlog & News · Projects · 글쓰기) ---------- */
+
+.list-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 560px;
+  height: 50px;
+  padding: 0 8px 0 18px;
+  border-radius: 16px;
+  color: var(--sub);
+}
+
+.search:focus-within {
+  outline: 2px solid var(--sky);
+  outline-offset: 1px;
+}
+
+.search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+}
+
+.search input::placeholder {
+  color: #8995a2;
+}
+
+/* 브라우저 기본 지우기 단추 대신 우리 것 */
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-clear {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(31, 42, 54, 0.06);
+  color: var(--sub);
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  color: var(--ink);
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.filter-label {
+  min-width: 3.5em;
+  margin-right: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(31, 42, 54, 0.05);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.fchip:hover {
+  background: rgba(31, 42, 54, 0.09);
+}
+
+.fchip.is-on {
+  background: var(--sky);
+  color: #fff;
+}
+
+.fchip-n {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.list-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.list-count .link-btn {
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .search {
+    max-width: none;
+  }
+
+  .filter-label {
+    width: 100%;
+    min-width: 0;
+  }
+}

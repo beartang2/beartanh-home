@@ -39,7 +39,7 @@ export default function NotFoundPage() {
           Projects
         </a>
         <a className="btn glass" href="/news/">
-          Blog
+          Devlog &amp; News
         </a>
       </p>
     </main>

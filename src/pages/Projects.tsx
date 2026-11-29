@@ -5,9 +5,19 @@
  */
 import { Icon } from '../components/Chrome';
 import { ProjectRow, ProjectThumb, StatusDot } from '../components/Tiles';
-import { findProject, projectsNewest } from '../data/projects';
+import { findProject, kindLabel, projectsNewest, statusLabel, type ProjectKind, type ProjectStatus } from '../data/projects';
+import { countBy, ListTools, NoMatch, type FilterGroup } from '../components/ListTools';
+import { matches, pass, useListQuery } from '../lib/listQuery';
 
 export function ProjectsPage() {
+  const L = useListQuery(['kind', 'status']);
+  const list = projectsNewest.filter(
+    (p) => matches(L.q, p.title, p.tagline, p.summary, p.stack) && pass(L.sel, 'kind', p.kind) && pass(L.sel, 'status', p.status)
+  );
+  const groups: FilterGroup[] = [
+    { key: 'kind', label: '분야', options: countBy(projectsNewest, (p) => p.kind).map(([v, c]) => ({ value: v, label: kindLabel[v as ProjectKind], count: c })) },
+    { key: 'status', label: '상태', options: countBy(projectsNewest, (p) => p.status).map(([v, c]) => ({ value: v, label: statusLabel[v as ProjectStatus], count: c })) }
+  ];
   return (
     <main className="wrap page">
       <header className="page-head">
@@ -17,11 +27,16 @@ export function ProjectsPage() {
           <span className="sent">누르면 왜 만들었는지, 어떻게 동작하는지 볼 수 있습니다.</span>
         </p>
       </header>
-      <div className="rows">
-        {projectsNewest.map((p) => (
-          <ProjectRow key={p.slug} p={p} headingLevel={2} />
-        ))}
-      </div>
+      <ListTools {...L} groups={groups} placeholder="이름·설명·기술로 찾기" total={projectsNewest.length} shown={list.length} unit="프로젝트" />
+      {list.length ? (
+        <div className="rows">
+          {list.map((p) => (
+            <ProjectRow key={p.slug} p={p} headingLevel={2} />
+          ))}
+        </div>
+      ) : (
+        <NoMatch reset={L.reset} />
+      )}
     </main>
   );
 }

@@ -47,7 +47,7 @@ export default function AboutPage() {
             가 있습니다.
           </li>
           <li>
-            <a href="/news/">Blog</a> — 만들면서 배운 것과, AI 비서 네코 유르미가 고른 게임·IT 소식입니다.
+            <a href="/news/">Devlog &amp; News</a> — 만들면서 배운 것을 적는 개발기와, AI 비서 네코 유르미가 고른 게임·IT 소식입니다.
           </li>
         </ul>
       </section>

@@ -103,7 +103,7 @@ export function PrivacyPage() {
           이 처리방침을 정해 공개합니다.
         </p>
         <p>
-          이 방침은 beartanh.dev의 페이지(홈, Projects, Blog, About)에 적용됩니다. 사이트에는 회원가입, 로그인, 댓글, 결제, 입력 양식이 없습니다. 하위 서비스
+          이 방침은 beartanh.dev의 페이지(홈, Projects, Devlog & News, About)에 적용됩니다. 사이트에는 회원가입, 로그인, 댓글, 결제, 입력 양식이 없습니다. 하위 서비스
           찜할까?(jjimhalkka.beartanh.dev)는 <Ext href={JJIM_PRIVACY_URL}>찜할까? 개인정보 처리방침</Ext>을 따릅니다.
         </p>
       </div>

@@ -7,23 +7,46 @@
 import newsIndex from 'virtual:news-index';
 import { AuthorLabel, PostRow, PostsEmpty } from '../components/Tiles';
 import { AI_AUTHOR, asset } from '../data/site';
-import { newsDateLabel, type NewsArticle } from '../news/types';
+import { newsDateLabel, type NewsArticle, type NewsMeta } from '../news/types';
+import { countBy, ListTools, NoMatch, type FilterGroup } from '../components/ListTools';
+import { matches, pass, useListQuery } from '../lib/listQuery';
+
+/** 종류: 다희 글은 Devlog, 유르미(AI 비서) 글은 News */
+const kindOf = (n: NewsMeta) => (n.author === AI_AUTHOR ? 'news' : 'devlog');
 
 export function NewsPage() {
+  const L = useListQuery(['type', 'tag']);
+  const list = newsIndex.filter(
+    (n) => matches(L.q, n.title, n.summary, n.tags, n.author) && pass(L.sel, 'type', kindOf(n)) && pass(L.sel, 'tag', n.tags)
+  );
+  const kinds = new Map(countBy(newsIndex, kindOf));
+  const groups: FilterGroup[] = [
+    {
+      key: 'type',
+      label: '종류',
+      options: (['devlog', 'news'] as const).filter((k) => kinds.has(k)).map((k) => ({ value: k, label: k === 'news' ? 'News' : 'Devlog', count: kinds.get(k)! }))
+    },
+    { key: 'tag', label: '태그', options: countBy(newsIndex, (n) => n.tags).slice(0, 12).map(([v, c]) => ({ value: v, label: v, count: c })) }
+  ];
   return (
     <main className="wrap page">
       <header className="page-head">
-        <h1>Blog</h1>
-        <p className="lead">
-          만들면서 배운 것을 적고, AI 비서 네코 유르미가 고른 게임·IT 소식을 함께 올립니다.
-        </p>
+        <h1>Devlog &amp; News</h1>
+        <p className="lead">만들면서 배운 것을 적는 개발기와, AI 비서 네코 유르미가 고른 게임·IT 소식입니다.</p>
       </header>
       {newsIndex.length ? (
-        <div className="rows">
-          {newsIndex.map((n) => (
-            <PostRow key={n.id} n={n} headingLevel={2} />
-          ))}
-        </div>
+        <>
+          <ListTools {...L} groups={groups} placeholder="제목·요약·태그로 찾기" total={newsIndex.length} shown={list.length} unit="글" />
+          {list.length ? (
+            <div className="rows">
+              {list.map((n) => (
+                <PostRow key={n.id} n={n} headingLevel={2} />
+              ))}
+            </div>
+          ) : (
+            <NoMatch reset={L.reset} />
+          )}
+        </>
       ) : (
         <PostsEmpty />
       )}
@@ -49,7 +72,7 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
   return (
     <main className="wrap page page--narrow">
       <p className="back">
-        <a href="/news/">← Blog</a>
+        <a href="/news/">← Devlog &amp; News</a>
       </p>
       <article className="article">
         <header>
