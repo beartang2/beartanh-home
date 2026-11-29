@@ -20,6 +20,9 @@ export interface NewsInput {
   slug?: string;
 }
 
+/** 발행 API(네코)로 올라온 글의 글쓴이. 이 이름의 글에만 'AI 비서' 표시·안내가 붙고 출처가 꼭 필요함 */
+export const AI_AUTHOR = '네코';
+
 export const LIMITS = {
   title: [5, 80],
   summary: [20, 200],
@@ -47,7 +50,13 @@ export function isHttpsUrl(s: string): boolean {
   }
 }
 
-export function validateNews(x: unknown): { ok: true; value: NewsInput } | { ok: false; errors: string[] } {
+/**
+ * requireSources: 네코(발행 API)가 보낸 글은 출처가 꼭 있어야 함. 다희가 저장소에 직접 쓴 글은 출처 없이도 됨 (src/news/load.ts)
+ */
+export function validateNews(
+  x: unknown,
+  { requireSources = true }: { requireSources?: boolean } = {}
+): { ok: true; value: NewsInput } | { ok: false; errors: string[] } {
   const errors: string[] = [];
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
   const text = (key: 'title' | 'summary' | 'body', [min, max]: readonly [number, number]) => {
@@ -74,7 +83,9 @@ export function validateNews(x: unknown): { ok: true; value: NewsInput } | { ok:
   }
 
   const sources: NewsSource[] = [];
-  if (!Array.isArray(o.sources)) errors.push('sources: 출처 배열이 필요해요 (title, url)');
+  if (!requireSources && (o.sources === undefined || (Array.isArray(o.sources) && o.sources.length === 0))) {
+    // 사람이 쓴 글: 출처 없음 허용
+  } else if (!Array.isArray(o.sources)) errors.push('sources: 출처 배열이 필요해요 (title, url)');
   else {
     for (const s of o.sources) {
       const so = (s && typeof s === 'object' ? s : {}) as Record<string, unknown>;

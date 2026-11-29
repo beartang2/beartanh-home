@@ -39,8 +39,8 @@ const pages = [
   {
     path: '/',
     route: { kind: 'home' },
-    title: 'BeartanH — 게임과 AI를 만드는 개발자',
-    description: '게임 개발과 AI를 하는 개발자 다희(BeartanH)의 사이트예요. 직접 만들고 운영하는 프로젝트와, AI 비서 네코가 쓰는 뉴스가 있어요.',
+    title: 'BeartanH — 게임과 웹 서비스를 만드는 개발자 다희',
+    description: '게임과 웹 서비스를 만드는 개발자 다희(BeartanH)의 사이트입니다. 직접 만들고 운영하는 프로젝트와, 개발 이야기·게임·AI 소식을 올립니다.',
     jsonLd: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'BeartanH', alternateName: ['beartanh.dev', '베어탄'], url: `${SITE}/` },
     lastmod: news[0] ? kstDay(news[0].date) : undefined
   },
@@ -48,7 +48,7 @@ const pages = [
     path: '/projects/',
     route: { kind: 'projects' },
     title: '프로젝트 | BeartanH',
-    description: `다희가 직접 만들고 운영하는 프로젝트 ${projects.length}개 — ${projects.map((p) => p.title).join(', ')}.`
+    description: `다희가 직접 만들고 운영하는 프로젝트 ${projects.length}개입니다. ${projects.map((p) => p.title).join(', ')}.`
   },
   ...projects.map((p) => ({
     path: `/projects/${p.slug}/`,
@@ -60,19 +60,25 @@ const pages = [
   {
     path: '/news/',
     route: { kind: 'news' },
-    title: '뉴스 | BeartanH',
-    description: 'AI 비서 네코가 직접 주제를 고르고 쓰는 소식이에요. 글마다 출처 링크를 달아요.',
+    title: '글 | BeartanH',
+    description: '다희가 쓰는 개발 이야기와, AI 비서 네코가 고른 게임·AI 소식입니다. 네코가 쓴 글에는 출처를 함께 답니다.',
     lastmod: news[0] ? kstDay(news[0].date) : undefined
   },
   ...news.map((n) => ({
     path: `/news/${n.id}/`,
     route: { kind: 'article', id: n.id },
     article: n,
-    title: `${n.title} | BeartanH 뉴스`,
+    title: `${n.title} | BeartanH`,
     description: n.summary,
     type: 'article',
     lastmod: kstDay(n.date)
-  }))
+  })),
+  {
+    path: '/about/',
+    route: { kind: 'about' },
+    title: '소개 | BeartanH',
+    description: '개발자 다희(BeartanH)와 beartanh.dev를 소개합니다. AI 비서 네코가 글을 쓰고 올리는 방식과 연락처도 적어 두었습니다.'
+  }
 ];
 
 /** <head>의 제목·설명·대표 주소·공유 정보를 그 페이지 것으로 */
@@ -92,7 +98,7 @@ function head(html, p) {
   if (p.image) set(/<meta property="og:image" [^>]*>/, `<meta property="og:image" content="${esc(p.image)}" />`);
   const extra = [fontLink];
   if (p.jsonLd) extra.push(`<script type="application/ld+json">${scriptJson(p.jsonLd)}</script>`);
-  if (p.path.startsWith('/news/')) extra.push(`<link rel="alternate" type="application/rss+xml" title="BeartanH 뉴스" href="${SITE}/news/feed.xml" />`);
+  if (p.path.startsWith('/news/')) extra.push(`<link rel="alternate" type="application/rss+xml" title="BeartanH 글" href="${SITE}/news/feed.xml" />`);
   return html.replace('</head>', `${extra.join('\n')}\n</head>`);
 }
 
@@ -114,7 +120,7 @@ const urls = [...pages, { path: '/privacy/' }]
   .join('\n');
 writeFileSync(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 
-// 뉴스 목록 JSON (네코가 이미 쓴 주제를 확인하는 용도) + RSS
+// 글 목록 JSON (네코가 이미 쓴 주제를 확인하는 용도, 다희 글 포함) + RSS
 mkdirSync(resolve(dist, 'news'), { recursive: true });
 writeFileSync(resolve(dist, 'news/index.json'), JSON.stringify(news.map((n) => ({ ...toMeta(n), url: `${SITE}/news/${n.id}/` }))));
 const items = news
@@ -125,7 +131,7 @@ const items = news
   .join('\n');
 writeFileSync(
   resolve(dist, 'news/feed.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH 뉴스</title><link>${SITE}/news/</link><description>AI 비서 네코가 쓰는 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH 글</title><link>${SITE}/news/</link><description>다희가 쓰는 개발 이야기와, AI 비서 네코가 고른 게임·AI 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
 );
 
-console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·뉴스 ${news.length}), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);
+console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·글 ${news.length}·소개), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);

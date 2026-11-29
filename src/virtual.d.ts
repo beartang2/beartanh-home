@@ -4,3 +4,10 @@ declare module 'virtual:news-index' {
   const list: NewsMeta[];
   export default list;
 }
+
+declare module 'virtual:news-full' {
+  import type { NewsArticle } from './news/types';
+  /** 미리보기 빌드(--mode preview)에서만 본문까지 든 글 전부. 다른 빌드에서는 빈 배열 */
+  const list: NewsArticle[];
+  export default list;
+}

@@ -1,22 +1,22 @@
 /**
- * 프로젝트 탭(/projects/)과 프로젝트 상세(/projects/<slug>/)
- * 애플 제품 페이지처럼: 큰 그림 → 이름·한 줄 → 왜·어떻게·지금 → 쓴 기술 → 다른 프로젝트
+ * 프로젝트 목록(/projects/)과 상세(/projects/<slug>/)
+ * 목록은 홈과 같은 플랫한 줄. 상세는 큰 그림 → 이름·한 줄 → 만든 이유·동작 방식·지금 → 쓴 기술 → 다른 프로젝트
+ * (상세는 나중에 애플 서비스 소개 페이지처럼 크게 다시 만들 예정)
  */
-import { Chips, ProjectMedia, ProjectTile, StatusPill } from '../components/Tiles';
-import { findProject, projectsNewest, type Project } from '../data/projects';
+import { Icon } from '../components/Chrome';
+import { ProjectRow, ProjectThumb, StatusDot } from '../components/Tiles';
+import { findProject, projectsNewest } from '../data/projects';
 
 export function ProjectsPage() {
-  const [first, ...rest] = projectsNewest;
   return (
     <main className="wrap page">
       <header className="page-head">
         <h1>프로젝트</h1>
-        <p className="lead">직접 만들고 운영하는 것들이에요. 눌러서 왜 만들었는지, 어떻게 동작하는지 볼 수 있어요.</p>
+        <p className="lead">직접 만들고 운영하는 서비스와 게임입니다. 누르면 왜 만들었는지, 어떻게 동작하는지 볼 수 있습니다.</p>
       </header>
-      {first && <ProjectTile p={first} large headingLevel={2} />}
-      <div className="tile-grid tile-grid--2">
-        {rest.map((p) => (
-          <ProjectTile key={p.slug} p={p} headingLevel={2} />
+      <div className="rows">
+        {projectsNewest.map((p) => (
+          <ProjectRow key={p.slug} p={p} headingLevel={2} />
         ))}
       </div>
     </main>
@@ -40,54 +40,58 @@ export function ProjectPage({ slug }: { slug: string }) {
   if (!p) {
     return (
       <main className="wrap page">
-        <h1>프로젝트를 찾을 수 없어요</h1>
+        <h1>프로젝트를 찾을 수 없습니다</h1>
         <p>
           <a href="/projects/">프로젝트 목록으로</a>
         </p>
       </main>
     );
   }
-  const others: Project[] = projectsNewest.filter((x) => x.slug !== p.slug).slice(0, 2);
+  const others = projectsNewest.filter((x) => x.slug !== p.slug).slice(0, 3);
   const host = p.url ? new URL(p.url).host : null;
   return (
-    <main className="wrap page">
+    <main className="wrap page page--narrow">
       <p className="back">
         <a href="/projects/">← 프로젝트</a>
       </p>
       <article className="detail">
-        <ProjectMedia p={p} large />
+        <ProjectThumb p={p} large />
         <header className="detail-head">
-          <div className="tile-meta">
-            <StatusPill p={p} />
-            <span className="mono tile-date">{p.date}</span>
-          </div>
+          <p className="detail-meta">
+            <StatusDot p={p} />
+            <span className="mono">{p.date}</span>
+          </p>
           <h1>{p.title}</h1>
           <p className="lead">{p.tagline}</p>
-          {p.url && (
+          {p.url && host && (
             <p className="cta">
               <a className="btn btn--primary" href={p.url}>
-                {host} 열기 <span aria-hidden="true">↗</span>
+                {host} 열기 <Icon.arrowUpRight />
               </a>
             </p>
           )}
         </header>
         <p className="detail-summary">{p.summary}</p>
-        <Prose title="왜 만들었나요" paras={p.why} />
-        <Prose title="어떻게 동작하나요" paras={p.how} />
-        <Prose title="지금은" paras={p.now} />
+        <Prose title="만든 이유" paras={p.why} />
+        <Prose title="동작 방식" paras={p.how} />
+        <Prose title="지금" paras={p.now} />
         <section className="detail-sec">
           <h2>쓴 기술</h2>
-          <Chips items={p.stack} />
+          <ul className="chips">
+            {p.stack.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
         </section>
       </article>
       {others.length > 0 && (
-        <section aria-labelledby="others">
+        <section className="sec" aria-labelledby="others">
           <div className="sec-head">
             <h2 id="others">다른 프로젝트</h2>
           </div>
-          <div className="tile-grid tile-grid--2">
+          <div className="rows">
             {others.map((o) => (
-              <ProjectTile key={o.slug} p={o} />
+              <ProjectRow key={o.slug} p={o} />
             ))}
           </div>
         </section>

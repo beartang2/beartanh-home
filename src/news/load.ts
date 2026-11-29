@@ -4,12 +4,13 @@
  *  - 마크다운은 HTML 태그를 끈 채로(html: false) 바꿈 → 글에 스크립트가 섞여도 글자로만 보임
  *    링크는 https만, 새 탭 + nofollow(AI가 쓴 글이라 검색 점수를 넘기지 않음), 이미지는 넣지 않음, 제목은 한 단계 낮춤(#은 h2)
  *  - 이름이 _로 시작하는 파일은 미리보기 견본 (NEWS_SAMPLES=1일 때만)
+ *  - author가 없으면 네코 글로 봄(발행 API가 늘 넣음). 다희가 직접 쓴 글은 author: "다희" — 출처 없이도 됨
  */
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import matter from 'gray-matter';
 import MarkdownIt from 'markdown-it';
-import { isHttpsUrl, validateNews } from './schema.ts';
+import { AI_AUTHOR, isHttpsUrl, validateNews } from './schema.ts';
 import type { NewsArticle, NewsMeta } from './types.ts';
 
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
@@ -38,7 +39,8 @@ export function loadNews(root: string, { samples = process.env.NEWS_SAMPLES === 
     if (sample && !samples) continue;
     const id = file.replace(/\.md$/, '').replace(/^_/, '');
     const { data, content } = matter(readFileSync(resolve(dir, file), 'utf8'));
-    const check = validateNews({ ...data, body: content });
+    const author = typeof data.author === 'string' ? data.author : AI_AUTHOR;
+    const check = validateNews({ ...data, body: content }, { requireSources: author === AI_AUTHOR });
     if (!check.ok) throw new Error(`content/news/${file}: ${check.errors.join(' / ')}`);
     const v = check.value;
     const date = typeof data.date === 'string' ? data.date : new Date(data.date).toISOString();
@@ -49,7 +51,7 @@ export function loadNews(root: string, { samples = process.env.NEWS_SAMPLES === 
       summary: v.summary,
       tags: v.tags,
       sources: v.sources,
-      author: typeof data.author === 'string' ? data.author : '네코',
+      author,
       html: md.render(v.body)
     });
   }

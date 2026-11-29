@@ -1,5 +1,5 @@
 /*
- * 글꼴 (IBM Plex Mono·Sans KR, fontsource에서 자체 호스팅)
+ * 글꼴 (IBM Plex Mono·Sans KR, Space Grotesk — fontsource에서 자체 호스팅)
  * 화면 CSS와 따로 빌드해서(vite.config.ts의 fonts 입력) 화면을 막지 않게 늦게 붙임:
  *   scripts/prerender.mjs가 dist/index.html에 <link media="print" onload="this.media='all'">로 넣음
  *   → 글자는 기본 글꼴로 바로 그려지고, IBM Plex는 받아지는 대로 바뀜 (font-display: swap)
@@ -8,6 +8,9 @@
  */
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
-@import '@fontsource/ibm-plex-mono/600.css';
 @import '@fontsource/ibm-plex-sans-kr/400.css';
 @import '@fontsource/ibm-plex-sans-kr/600.css';
+@import '@fontsource/ibm-plex-sans-kr/700.css';
+/* 첫 화면 영어 큰 글씨 (Hello, World! · Built from ideas.) */
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
