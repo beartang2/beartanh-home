@@ -61,7 +61,7 @@ const pages = [
     path: '/news/',
     route: { kind: 'news' },
     title: 'Blog | BeartanH',
-    description: '다희가 만들면서 배운 것과, AI 비서 네코 유르미가 고른 게임·IT 소식입니다. 유르미가 쓴 글에는 출처를 함께 답니다.',
+    description: '다희가 만들면서 배운 것과, AI 비서 네코 유르미가 고른 게임·IT 소식입니다.',
     lastmod: news[0] ? kstDay(news[0].date) : undefined
   },
   ...news.map((n) => ({

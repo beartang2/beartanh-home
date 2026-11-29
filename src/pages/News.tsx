@@ -15,8 +15,7 @@ export function NewsPage() {
       <header className="page-head">
         <h1>Blog</h1>
         <p className="lead">
-          <span className="sent">만들면서 배운 것을 적고, AI 비서 네코 유르미가 고른 게임·IT 소식을 함께 올립니다.</span>{' '}
-          <span className="sent">유르미가 쓴 글에는 출처를 함께 답니다.</span>
+          만들면서 배운 것을 적고, AI 비서 네코 유르미가 고른 게임·IT 소식을 함께 올립니다.
         </p>
       </header>
       {newsIndex.length ? (
