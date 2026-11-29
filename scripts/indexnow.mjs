@@ -73,17 +73,23 @@ async function waitForDeploy(sha) {
 }
 
 async function send(urlList) {
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({ host: new URL(SITE).host, key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList })
-  });
-  // 200 = 받음, 202 = 받았고 키 확인 중(처음 보낼 때). 그 밖은 실패
-  const note = { 200: '받음', 202: '받음 (키 확인 중 — 처음 보낼 때)', 400: '요청 형식 오류', 403: '키 확인 실패', 422: '주소나 키가 맞지 않음', 429: '너무 자주 보냄' }[res.status] ?? '';
-  console.log(`IndexNow: ${urlList.length}개 → ${res.status} ${note}`);
-  if (res.status !== 200 && res.status !== 202) {
-    console.log((await res.text()).slice(0, 500));
+  const body = JSON.stringify({ host: new URL(SITE).host, key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList });
+  // 처음 보낼 때는 검색엔진이 키 파일을 확인하는 동안 403(SiteVerificationNotCompleted)이 올 수 있음 → 1분씩 쉬며 몇 번 더
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body });
+    const text = await res.text();
+    const verifying = res.status === 403 && text.includes('SiteVerificationNotCompleted');
+    // 200 = 받음, 202 = 받았고 키 확인 중(처음 보낼 때). 그 밖은 실패
+    const note = { 200: '받음', 202: '받음 (키 확인 중 — 처음 보낼 때)', 400: '요청 형식 오류', 403: verifying ? '키 확인이 아직 안 끝남' : '키 확인 실패', 422: '주소나 키가 맞지 않음', 429: '너무 자주 보냄' }[res.status] ?? '';
+    console.log(`IndexNow: ${urlList.length}개 → ${res.status} ${note}`);
+    if (res.status === 200 || res.status === 202) return;
+    if (verifying && attempt < 6) {
+      await sleep(60_000);
+      continue;
+    }
+    console.log(text.slice(0, 500));
     process.exitCode = 1;
+    return;
   }
 }
 
