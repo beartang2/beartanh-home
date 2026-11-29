@@ -181,10 +181,17 @@ export function SiteHeader({ route }: { route: Route }) {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
+  // 움직임(transition)은 첫 화면이 그려진 다음부터 — 새로 고칠 때 사이드바가 옆에서 스쳐 지나가지 않게
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const r = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(r);
+  }, []);
 
   useEffect(() => {
-    if (open) closeRef.current?.focus();
-    else if (wasOpen.current) toggleRef.current?.focus();
+    // preventScroll: 아직 화면 밖에 있는 사이드바로 포커스를 옮길 때 브라우저가 스크롤을 맞추느라 움직임이 끊기지 않게
+    if (open) closeRef.current?.focus({ preventScroll: true });
+    else if (wasOpen.current) toggleRef.current?.focus({ preventScroll: true });
     wasOpen.current = open;
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -228,8 +235,8 @@ export function SiteHeader({ route }: { route: Route }) {
         </div>
       </header>
 
-      <button type="button" className={open ? 'scrim is-open' : 'scrim'} aria-hidden="true" tabIndex={-1} onClick={() => setOpen(false)} />
-      <aside id="site-menu" className={open ? 'drawer glass is-open' : 'drawer glass'} aria-label="사이트 메뉴" inert={!open}>
+      <button type="button" className={`scrim${open ? ' is-open' : ''}${ready ? ' is-ready' : ''}`} aria-hidden="true" tabIndex={-1} onClick={() => setOpen(false)} />
+      <aside id="site-menu" className={`drawer glass${open ? ' is-open' : ''}${ready ? ' is-ready' : ''}`} aria-label="사이트 메뉴" inert={!open}>
         <div className="drawer-head">
           <a className="brand" href="/" aria-label="beartanh.dev 홈">
             <BearMark size={28} />

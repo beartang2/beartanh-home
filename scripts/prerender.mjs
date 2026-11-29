@@ -143,7 +143,8 @@ for (const p of pages) {
   bytes += app.length;
   // 뉴스 글: 본문을 브라우저가 이어 붙일 때 쓰도록 페이지에 같이 넣음 (화면 번들엔 목록만)
   const data = p.article ? `<script type="application/json" id="page-data">${scriptJson(p.article)}</script>` : '';
-  const html = head(template, p).replace(mark, `<div id="root"${p.rootAttrs ?? ''}>${app}</div>${data}`);
+  // email_off: Cloudflare 메일 주소 숨기기(Scrape Shield)가 화면 속 메일 주소를 바꾸면 브라우저가 이어 붙일 때(hydrate) 어긋나서 제외
+  const html = head(template, p).replace(mark, `<!--email_off--><div id="root"${p.rootAttrs ?? ''}>${app}</div><!--email_on-->${data}`);
   const out = p.file ? resolve(dist, p.file) : resolve(dist, p.path.slice(1), 'index.html');
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);

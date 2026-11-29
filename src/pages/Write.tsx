@@ -137,9 +137,10 @@ export default function WritePage() {
 function ErrorBox({ err, retry }: { err: ApiError; retry: () => void }) {
   const login = err.status === 401 || err.status === 403;
   const setup = err.code === 'access_not_configured';
+  const github = err.code === 'github_auth';
   return (
     <div className="write-error">
-      <p className="write-error-title">{login ? '로그인이 필요합니다' : setup ? '로그인 설정이 아직 없습니다' : '불러오지 못했습니다'}</p>
+      <p className="write-error-title">{login ? '로그인이 필요합니다' : setup ? '로그인 설정이 아직 없습니다' : github ? 'GitHub 연결 설정이 필요합니다' : '불러오지 못했습니다'}</p>
       <p>
         {login
           ? err.status === 403

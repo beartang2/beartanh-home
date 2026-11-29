@@ -18,7 +18,7 @@
  */
 import { AI_AUTHOR, kstDate, LIMITS, newsId, toNewsFile, validateNews } from '../src/news/schema';
 import { fail, SITE, type ApiResult, type Env } from './env';
-import { authorOf, deleteNewsFile, listNewsFiles, readNewsFile } from './github';
+import { authorOf, deleteNewsFile, GitHubError, listNewsFiles, readNewsFile } from './github';
 import { fingerprint, parseIdempotencyKey, sha256Hex } from './idempotency';
 import { verifyAccess } from './access';
 import { admin } from './admin';
@@ -26,6 +26,12 @@ import { admin } from './admin';
 export { NewsGate } from './gate';
 
 const MAX_BODY_BYTES = 64 * 1024;
+
+/** 예외 → 응답. GitHub 401·403은 토큰 설정 문제라 따로 알려 줌 */
+const failure = (e: unknown): ApiResult =>
+  e instanceof GitHubError && (e.status === 401 || e.status === 403)
+    ? fail(502, 'github_auth', 'GitHub 토큰(GITHUB_TOKEN)이 없거나 이 저장소에 쓸 권한이 없습니다. Cloudflare → beartanh-home → 설정 → 변수 및 비밀을 확인해 주십시오')
+    : fail(e instanceof GitHubError ? 502 : 500, e instanceof GitHubError ? 'github' : 'server_error', e instanceof Error ? e.message : '알 수 없는 오류');
 
 const respond = ({ status, body }: ApiResult, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
@@ -119,7 +125,7 @@ export default {
       try {
         return respond(await admin(req, env, url.pathname, who.email));
       } catch (e) {
-        return respond(fail(502, 'server_error', e instanceof Error ? e.message : '알 수 없는 오류'));
+        return respond(failure(e));
       }
     }
     if (url.pathname === '/api/news' || url.pathname.startsWith('/api/news/')) {
@@ -130,7 +136,7 @@ export default {
         if (req.method === 'DELETE' && del) return await unpublish(decodeURIComponent(del[1]!), env);
         return respond(fail(405, 'method', '지원하지 않는 요청이에요'));
       } catch (e) {
-        return respond(fail(500, 'server_error', e instanceof Error ? e.message : '알 수 없는 오류'));
+        return respond(failure(e));
       }
     }
     return respond(fail(404, 'not_found', '없는 API예요'));

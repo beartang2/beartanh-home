@@ -9,6 +9,16 @@ import { parseNewsFile } from './frontmatter';
 
 export const NEWS_DIR = 'content/news';
 
+/** GitHub이 실패로 답함 (status: GitHub의 상태 코드 — 401·403이면 토큰 문제) */
+export class GitHubError extends Error {
+  readonly status: number;
+  constructor(msg: string, status: number) {
+    super(msg);
+    this.status = status;
+  }
+}
+
+
 export function gh(env: Env, path: string, init: RequestInit = {}) {
   const base = env.GITHUB_API ?? 'https://api.github.com';
   return fetch(`${base}/repos/${env.GITHUB_REPO}/${path}`, {
@@ -43,7 +53,7 @@ const ref = (env: Env) => `ref=${encodeURIComponent(env.GITHUB_BRANCH)}`;
 export async function listNewsFiles(env: Env): Promise<{ name: string; sha: string }[]> {
   const res = await gh(env, `contents/${NEWS_DIR}?${ref(env)}`);
   if (res.status === 404) return [];
-  if (!res.ok) throw new Error(`GitHub 목록 읽기 실패 (${res.status})`);
+  if (!res.ok) throw new GitHubError(`GitHub 목록 읽기 실패 (${res.status})`, res.status);
   const items = (await res.json()) as { name: string; sha: string; type: string }[];
   return items.filter((x) => x.type === 'file' && x.name.endsWith('.md'));
 }
@@ -52,7 +62,7 @@ export async function listNewsFiles(env: Env): Promise<{ name: string; sha: stri
 export async function readNewsFile(env: Env, id: string): Promise<{ sha: string; text: string } | null> {
   const res = await gh(env, `${fileApi(id)}?${ref(env)}`);
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`GitHub 글 읽기 실패 (${res.status})`);
+  if (!res.ok) throw new GitHubError(`GitHub 글 읽기 실패 (${res.status})`, res.status);
   const f = (await res.json()) as { type: string; sha: string; content?: string; encoding?: string };
   if (f.type !== 'file' || f.encoding !== 'base64' || typeof f.content !== 'string') throw new Error('GitHub 글 형식이 예상과 달라요');
   return { sha: f.sha, text: b64decode(f.content) };
@@ -91,19 +101,11 @@ export const authorOf = (text: string): string | null => {
 export async function fileExists(env: Env, path: string): Promise<boolean> {
   const res = await gh(env, `contents/${path.split('/').map(encodeURIComponent).join('/')}?${ref(env)}`);
   if (res.status === 404) return false;
-  if (!res.ok) throw new Error(`GitHub 파일 확인 실패 (${res.status})`);
+  if (!res.ok) throw new GitHubError(`GitHub 파일 확인 실패 (${res.status})`, res.status);
   return true;
 }
 
 export type FileChange = { path: string; text: string } | { path: string; base64: string } | { path: string; delete: true };
-
-class GitHubError extends Error {
-  readonly status: number;
-  constructor(msg: string, status: number) {
-    super(msg);
-    this.status = status;
-  }
-}
 
 async function ghJson<T>(env: Env, path: string, init?: RequestInit): Promise<T> {
   const res = await gh(env, path, init);
