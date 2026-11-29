@@ -225,7 +225,9 @@ export function SiteHeader({ route }: { route: Route }) {
             <Icon.cat />
             네코
           </p>
-          <p>다희가 만들고 있는 AI 비서입니다. 이 사이트에 게임·AI 소식도 씁니다.</p>
+          <p>
+            <span className="sent">다희가 만들고 있는 AI 비서입니다.</span> <span className="sent">이 사이트에 게임·AI 소식도 씁니다.</span>
+          </p>
           <a href="/news/">Blog →</a>
         </div>
       </aside>

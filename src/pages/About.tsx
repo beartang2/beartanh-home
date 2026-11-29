@@ -11,7 +11,10 @@ export default function AboutPage() {
     <main className="wrap page page--narrow">
       <header className="page-head">
         <h1>About</h1>
-        <p className="lead">beartanh.dev는 개발자 다희(BeartanH)가 만든 것들을 모아 두고, 개발 이야기를 적는 개인 사이트입니다.</p>
+        <p className="lead">
+          <span className="sent">beartanh.dev는 개발자 다희(BeartanH)가 만든 것들을 모아 두고,</span>{' '}
+          <span className="sent">개발 이야기를 적는 개인 사이트입니다.</span>
+        </p>
       </header>
 
       <section className="about-sec" aria-labelledby="who">
@@ -22,8 +25,8 @@ export default function AboutPage() {
           </span>
           <div>
             <p>
-              다희입니다. 게임과 웹 서비스를 만들고, LLM과 에이전트를 실제 서비스에 붙이는 일을 합니다. 아이디어가 떠오르면 기획부터 개발, 배포와 운영까지 직접
-              합니다.
+              다희입니다. 게임과 웹 서비스를 만들고, LLM과 에이전트를 실제 서비스에 붙이는 일을 합니다. 아이디어가 떠오르면 기획부터 개발, 배포, 운영까지 직접
+              맡습니다.
             </p>
             <p>BeartanH는 어릴 때부터 쓰던 게임 닉네임 beartang(곰탱이)에 이름 '희'의 H를 붙인 이름입니다. 사이트 곳곳의 픽셀 곰도 여기서 왔습니다.</p>
           </div>

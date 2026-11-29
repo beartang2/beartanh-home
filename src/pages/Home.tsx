@@ -37,7 +37,7 @@ export default function Home() {
             Built from ideas.
           </p>
           <p className="lead rise" style={{ animationDelay: '.24s' }}>
-            게임과 웹 서비스를 만드는 개발자 다희입니다. 떠오른 아이디어를 직접 만들고, 운영합니다.
+            <span className="sent">게임과 웹 서비스를 만드는 개발자 다희입니다.</span> <span className="sent">떠오른 아이디어를 직접 만들고, 운영합니다.</span>
           </p>
           <p className="cta rise" style={{ animationDelay: '.32s' }}>
             <a className="btn btn--primary" href="/projects/">

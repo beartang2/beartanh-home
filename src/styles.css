@@ -61,6 +61,32 @@ button:focus-visible {
   font-family: var(--mono);
 }
 
+/* 줄바꿈: 본문은 마지막 줄에 한 낱말만 남지 않게(pretty), 제목·한두 줄 설명은 줄 길이를 고르게(balance).
+   한국어는 body의 keep-all로 낱말 중간에서 끊지 않음. 두 문장짜리 설명은 .sent로 문장마다 줄을 나눔(넓은 화면) */
+p,
+li,
+blockquote,
+figcaption {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+.lead,
+.sec-sub,
+.row-title,
+.row-sub,
+.built,
+.drawer-role,
+.post-meta {
+  text-wrap: balance;
+}
+
+.sent {
+  display: block;
+}
+
 .wrap {
   width: 100%;
   max-width: 1120px;
@@ -485,11 +511,17 @@ button:focus-visible {
   color: var(--sky-deep);
 }
 
+/* 줄은 직접 나눈 자리에서만 바뀜 (BearToy의 lines). 화면이 아주 좁을 때만 낱말 단위로 한 번 더 */
+.quote-line {
+  display: block;
+}
+
 .quote--l .quote-text { font-size: 30px; }
 .quote--m .quote-text { font-size: 24px; }
-.quote--s .quote-text { font-size: 19px; line-height: 1.35; }
+.quote--s .quote-text { font-size: 20px; line-height: 1.4; }
 .quote--code.quote--l .quote-text,
 .quote--code.quote--m .quote-text { font-size: 21px; }
+.quote--code.quote--s .quote-text { font-size: 17px; }
 
 .quote-by {
   font-size: 13px;
@@ -1236,6 +1268,15 @@ button:focus-visible {
     padding-right: 12px;
   }
 
+  /* 좁은 화면에선 문장을 이어서 흐르게 (억지로 끊으면 짧은 줄이 많아짐) */
+  .sent {
+    display: inline;
+  }
+
+  .drawer-neko .sent {
+    display: block;
+  }
+
   .hello {
     font-size: clamp(42px, 13vw, 56px);
   }
@@ -1273,6 +1314,7 @@ button:focus-visible {
   .quote--l .quote-text { font-size: 26px; }
   .quote--m .quote-text { font-size: 21px; }
   .quote--s .quote-text { font-size: 17px; }
+  .quote--code.quote--s .quote-text { font-size: 15px; }
 
   .bear--big {
     width: 170px;

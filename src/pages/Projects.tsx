@@ -12,7 +12,10 @@ export function ProjectsPage() {
     <main className="wrap page">
       <header className="page-head">
         <h1>Projects</h1>
-        <p className="lead">아이디어에서 시작해 지금도 운영하고 있는 것들입니다. 누르면 왜 만들었는지, 어떻게 동작하는지 볼 수 있습니다.</p>
+        <p className="lead">
+          <span className="sent">아이디어에서 시작해 지금도 운영하고 있는 것들입니다.</span>{' '}
+          <span className="sent">누르면 왜 만들었는지, 어떻게 동작하는지 볼 수 있습니다.</span>
+        </p>
       </header>
       <div className="rows">
         {projectsNewest.map((p) => (
