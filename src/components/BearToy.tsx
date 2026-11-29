@@ -1,5 +1,5 @@
 /**
- * 홈 첫 화면의 곰 — 누르면 반짝이면서 곰이 개발자 밈·명언 글자로 바뀌고, 다시 누르면 다른 모습(선글라스·볼터치·윙크)의 곰으로 돌아옵니다
+ * 홈 첫 화면의 곰 — 누르면 반짝이면서 곰이 개발자 밈·명언(한국어로 옮김) 글자로 바뀌고, 다시 누르면 다른 모습(선글라스·볼터치·윙크)의 곰으로 돌아옵니다
  *  - 처음 화면은 서버·브라우저가 같게: 기본 곰. 무작위는 누른 뒤에만
  *  - n(누른 횟수)을 key로 써서 누를 때마다 바뀌는 애니메이션을 처음부터 다시 (styles.css .morph·.spark)
  *  - 바뀐 글은 화면 읽기 프로그램에도 읽힘(aria-live). 동작 줄이기 설정이면 움직임 없이 바뀌기만
@@ -14,19 +14,19 @@ interface Line {
 }
 
 const LINES: Line[] = [
-  { text: 'It works on my machine.' },
+  { text: '제 컴퓨터에서는 잘 됩니다.' },
   { text: '금요일 배포는 하지 않습니다.' },
   { text: '버그가 아니라 기능입니다.' },
   { text: "console.log('여기까지는 옴');", code: true },
   { text: 'git commit -m "진짜 마지막 수정"', code: true },
   { text: '이 코드는 건드리지 마십시오. 왜 되는지 아무도 모릅니다.' },
-  { text: '99 little bugs in the code. Patch one down… 127 little bugs in the code.' },
-  { text: 'Talk is cheap. Show me the code.', by: 'Linus Torvalds' },
-  { text: 'First, solve the problem. Then, write the code.', by: 'John Johnson' },
-  { text: 'Simplicity is prerequisite for reliability.', by: 'Edsger W. Dijkstra' },
-  { text: 'Premature optimization is the root of all evil.', by: 'Donald Knuth' },
-  { text: 'There are only two hard things in Computer Science: cache invalidation and naming things.', by: 'Phil Karlton' },
-  { text: 'Any fool can write code that a computer can understand. Good programmers write code that humans can understand.', by: 'Martin Fowler' }
+  { text: '버그 99개 중 하나를 고쳤더니, 버그가 127개가 되었습니다.' },
+  { text: '말은 쉽습니다. 코드를 보여 주십시오.', by: '리누스 토르발스' },
+  { text: '먼저 문제를 푸십시오. 코드는 그다음에 쓰십시오.', by: '존 존슨' },
+  { text: '단순함은 신뢰성의 전제 조건입니다.', by: '에츠허르 데이크스트라' },
+  { text: '섣부른 최적화는 모든 악의 근원입니다.', by: '도널드 커누스' },
+  { text: '컴퓨터 과학에서 어려운 일은 딱 두 가지입니다. 캐시 무효화, 그리고 이름 짓기.', by: '필 칼턴' },
+  { text: '컴퓨터가 이해하는 코드는 누구나 쓸 수 있습니다. 좋은 프로그래머는 사람이 이해하는 코드를 씁니다.', by: '마틴 파울러' }
 ];
 
 const LOOKS: BearLook[] = ['plain', 'shades', 'blush', 'wink'];
