@@ -1,9 +1,10 @@
 // 기술 로고 모음 — 홈의 로고 바와 '쓰는 기술' 탭이 여기서 그림을 가져갑니다.
 //  - 대부분 simple-icons (CC0, 각 회사 상표 — 기술 이름을 보여 주는 용도로만)
-//  - simple-icons에 없는 C#·SQL Server·VS Code·Visual Studio는 Devicon (./devicons.ts, MIT)
-//  - 공식 로고가 없는 도구(llama.cpp·Attu·Procreate·Nomad Sculpt)는 Lucide 선 아이콘 (ISC)
+//  - simple-icons에 없는 C#·Java·SQL Server·VS Code·Visual Studio는 Devicon (./devicons.ts, MIT)
+//  - 공식 로고가 없는 도구(llama.cpp·Procreate·Nomad Sculpt)는 Lucide 선 아이콘 (ISC)
 import {
   siBlender,
+  siC,
   siClaude,
   siCloudflareworkers,
   siDbeaver,
@@ -13,14 +14,16 @@ import {
   siGit,
   siGithub,
   siGithubactions,
+  siJavascript,
   siLinux,
+  siMysql,
   siNodedotjs,
   siOllama,
   siPostman,
   siPython,
   siReact,
+  siSqlite,
   siSupabase,
-  siTermius,
   siTypescript,
   siUnity,
   siVite,
@@ -45,7 +48,9 @@ const TUNE: Record<string, string> = {
   '000000': '#1F2A36',
   '61DAFB': '#149ECA',
   FCC624: '#C99A00',
-  '3FCF8E': '#2FB67C'
+  '3FCF8E': '#2FB67C',
+  A8B9CC: '#5B7290',
+  F7DF1E: '#D9BC00'
 };
 
 const si = (icon: SimpleIcon): Glyph => ({
@@ -60,6 +65,9 @@ const lucide = (paths: string[]): Glyph => ({ viewBox: '0 0 24 24', paths, kind:
 export const glyphs = {
   unity: si(siUnity),
   csharp: { ...devicons.csharp, kind: 'fill' },
+  c: si(siC),
+  java: { ...devicons.java, kind: 'fill' },
+  javascript: si(siJavascript),
   typescript: si(siTypescript),
   react: si(siReact),
   vite: si(siVite),
@@ -70,6 +78,8 @@ export const glyphs = {
   linux: si(siLinux),
   supabase: si(siSupabase),
   sqlserver: { ...devicons.sqlserver, kind: 'fill' },
+  mysql: si(siMysql),
+  sqlite: si(siSqlite),
   claude: si(siClaude),
   python: si(siPython),
   ollama: si(siOllama),
@@ -82,7 +92,6 @@ export const glyphs = {
   githubactions: si(siGithubactions),
   postman: si(siPostman),
   dbeaver: si(siDbeaver),
-  termius: si(siTermius),
   blender: si(siBlender),
   // Lucide: cpu (llama.cpp — C/C++로 CPU·GPU에서 모델을 돌림)
   cpu: lucide([
@@ -90,8 +99,6 @@ export const glyphs = {
     'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
     'M9 8h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z'
   ]),
-  // Lucide: database (Attu — 벡터 DB Milvus 관리 도구)
-  database: lucide(['M3 5a9 3 0 1 0 18 0a9 3 0 1 0-18 0', 'M3 5V19A9 3 0 0 0 21 19V5', 'M3 12A9 3 0 0 0 21 12']),
   // Lucide: brush (Procreate)
   brush: lucide([
     'm11 10 3 3',
