@@ -282,6 +282,8 @@ export function Footer() {
         <a href="/projects/">Projects</a>
         <a href="/news/">Blog</a>
         <a href="/about/">About</a>
+        {/* 미리보기(아티팩트)에선 주소를 칠 수 없어서 글쓰기 페이지로 가는 길을 둠. 실제 사이트엔 없음 */}
+        {import.meta.env.MODE === 'preview' && <a href="/write/">Write</a>}
         <a className="foot-privacy" href="/privacy/">
           개인정보 처리방침
         </a>
