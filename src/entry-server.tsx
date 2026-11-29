@@ -18,3 +18,4 @@ export function render(route: Route, article: NewsArticle | null = null): string
   );
 }
 export { projects } from './data/projects';
+export { PRIVACY_EFFECTIVE, PRIVACY_PREVIOUS } from './data/site';

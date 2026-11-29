@@ -103,6 +103,53 @@ export const Icon = {
       <path d="M7 17 17 7" />
     </Svg>
   ),
+  // 개인정보 처리방침 '한눈에 보기' (Lucide: file-text, clock, share-2, globe, cookie, message-circle)
+  fileText: () => (
+    <Svg size={22}>
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+      <path d="M10 9H8" />
+      <path d="M16 13H8" />
+      <path d="M16 17H8" />
+    </Svg>
+  ),
+  clock: () => (
+    <Svg size={22}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" />
+    </Svg>
+  ),
+  share: () => (
+    <Svg size={22}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.59 13.51 6.83 3.98" />
+      <path d="m15.41 6.51-6.82 3.98" />
+    </Svg>
+  ),
+  globe: () => (
+    <Svg size={22}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <path d="M2 12h20" />
+    </Svg>
+  ),
+  cookie: () => (
+    <Svg size={22}>
+      <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
+      <path d="M8.5 8.5v.01" />
+      <path d="M16 15.5v.01" />
+      <path d="M12 12v.01" />
+      <path d="M11 17v.01" />
+      <path d="M7 14v.01" />
+    </Svg>
+  ),
+  message: () => (
+    <Svg size={22}>
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    </Svg>
+  ),
   gamepad: () => (
     <Svg size={30}>
       <line x1="6" x2="10" y1="11" y2="11" />
@@ -230,6 +277,9 @@ export function SiteHeader({ route }: { route: Route }) {
           </p>
           <a href="/news/">Blog →</a>
         </div>
+        <a className="drawer-privacy" href="/privacy/">
+          개인정보 처리방침
+        </a>
       </aside>
     </>
   );
@@ -243,7 +293,9 @@ export function Footer() {
         <a href="/projects/">Projects</a>
         <a href="/news/">Blog</a>
         <a href="/about/">About</a>
-        <a href="/privacy/">개인정보 처리방침</a>
+        <a className="foot-privacy" href="/privacy/">
+          개인정보 처리방침
+        </a>
         {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}
       </span>
     </footer>

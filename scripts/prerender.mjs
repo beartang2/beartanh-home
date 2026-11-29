@@ -16,7 +16,7 @@ const SITE = 'https://beartanh.dev';
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const dist = resolve(root, 'dist');
 const ssr = (f) => import(pathToFileURL(resolve(root, 'dist-ssr', f)).href);
-const { render, projects } = await ssr('entry-server.js');
+const { render, projects, PRIVACY_EFFECTIVE, PRIVACY_PREVIOUS } = await ssr('entry-server.js');
 const { loadNews, toMeta } = await ssr('news-load.js');
 const news = loadNews(root);
 
@@ -78,6 +78,31 @@ const pages = [
     route: { kind: 'about' },
     title: 'About | BeartanH',
     description: '개발자 다희(BeartanH)와 beartanh.dev를 소개합니다. AI 비서 네코가 글을 쓰고 올리는 방식과 연락처도 적어 두었습니다.'
+  },
+  {
+    path: '/privacy/',
+    route: { kind: 'privacy' },
+    title: '개인정보 처리방침 | BeartanH',
+    description: 'beartanh.dev의 개인정보 처리방침입니다. 처리하는 개인정보와 목적, 보유 기간, 처리 위탁과 국외 이전, 쿠키, 정보주체의 권리, 개인정보 보호책임자를 안내합니다.',
+    lastmod: PRIVACY_EFFECTIVE
+  },
+  // 이전 방침: 기록으로 계속 볼 수 있게 두되 검색에는 내보내지 않음
+  ...PRIVACY_PREVIOUS.map((v) => ({
+    path: `/privacy/${v.id}/`,
+    route: { kind: 'privacy-old', id: v.id },
+    title: `이전 개인정보 처리방침 (${v.from} ~ ${v.to}) | BeartanH`,
+    description: `beartanh.dev의 이전 개인정보 처리방침입니다 (${v.from} ~ ${v.to} 적용). 지금 방침은 /privacy/에 있습니다.`,
+    noindex: true
+  })),
+  // 없는 주소: Cloudflare가 dist/404.html을 404로 줌 (wrangler.jsonc not_found_handling). 주소가 제각각이라 #root에 표시를 남김
+  {
+    path: '/404.html',
+    file: '404.html',
+    route: { kind: 'notfound' },
+    rootAttrs: ' data-route="notfound"',
+    title: '페이지를 찾을 수 없습니다 | BeartanH',
+    description: '찾으시는 페이지가 없습니다. 주소가 바뀌었거나 지워진 페이지입니다.',
+    noindex: true
   }
 ];
 
@@ -90,7 +115,8 @@ function head(html, p) {
   };
   set(/<title>[\s\S]*?<\/title>/, `<title>${esc(p.title)}</title>`);
   set(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(p.description)}" />`);
-  set(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${esc(url)}" />`);
+  // 검색 제외 페이지(404·이전 방침)는 대표 주소 대신 noindex
+  set(/<link rel="canonical"[^>]*>/, p.noindex ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${esc(url)}" />`);
   set(/<meta property="og:type"[^>]*>/, `<meta property="og:type" content="${p.type ?? 'website'}" />`);
   set(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${esc(url)}" />`);
   set(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(p.title)}" />`);
@@ -108,14 +134,15 @@ for (const p of pages) {
   bytes += app.length;
   // 뉴스 글: 본문을 브라우저가 이어 붙일 때 쓰도록 페이지에 같이 넣음 (화면 번들엔 목록만)
   const data = p.article ? `<script type="application/json" id="page-data">${scriptJson(p.article)}</script>` : '';
-  const html = head(template, p).replace(mark, `<div id="root">${app}</div>${data}`);
-  const out = resolve(dist, p.path.slice(1), 'index.html');
+  const html = head(template, p).replace(mark, `<div id="root"${p.rootAttrs ?? ''}>${app}</div>${data}`);
+  const out = p.file ? resolve(dist, p.file) : resolve(dist, p.path.slice(1), 'index.html');
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
 }
 
-// 사이트맵 (개인정보처리방침은 public/privacy 정적 페이지)
-const urls = [...pages, { path: '/privacy/' }]
+// 사이트맵 (검색 제외 페이지 빼고)
+const urls = pages
+  .filter((p) => !p.noindex)
   .map((p) => `  <url><loc>${SITE}${p.path}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}</url>`)
   .join('\n');
 writeFileSync(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
@@ -134,4 +161,4 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH Blog</title><link>${SITE}/news/</link><description>다희가 쓰는 개발 이야기와, AI 비서 네코가 고른 게임·AI 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
 );
 
-console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·글 ${news.length}·소개), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);
+console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·글 ${news.length}·소개·개인정보 처리방침·404), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);

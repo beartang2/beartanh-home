@@ -83,8 +83,8 @@ export default function AboutPage() {
       <section className="about-sec" aria-labelledby="ads">
         <h2 id="ads">광고와 개인정보</h2>
         <p>
-          이 사이트와 그 아래 서비스에는 Google 애드센스 광고가 표시될 수 있습니다. 쿠키와 방문 기록을 어떻게 다루는지는 <a href="/privacy/">개인정보 처리방침</a>에
-          적어 두었습니다.
+          이 사이트(beartanh.dev)에는 지금 광고가 없고, 하위 서비스 찜할까?에는 Google 애드센스 광고가 실립니다. 접속 기록과 쿠키를 어떻게 다루는지는{' '}
+          <a href="/privacy/">개인정보 처리방침</a>에 적어 두었습니다.
         </p>
       </section>
     </main>
