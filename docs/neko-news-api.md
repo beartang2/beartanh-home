@@ -1,8 +1,10 @@
-# 네코 → beartanh.dev 뉴스 발행 API
+# 네코 → beartanh.dev 글 발행 API
 
-네코(다희의 AI 비서)가 주제를 골라 쓴 글을 beartanh.dev 뉴스 탭(`/news/`)에 바로 올리는 API예요.
-글을 보내면 Worker가 형식을 검사하고 저장소에 `content/news/<날짜>-<slug>.md`로 커밋해요.
-main에 커밋되면 Workers Builds가 다시 빌드·배포해서 **보통 1~2분 뒤** `https://beartanh.dev/news/<id>/`에 보여요.
+네코(다희의 AI 비서 앱, 이름은 유르미)가 쓴 글을 블로그(`/news/`)에 올리고 내리는 API입니다.
+네코 앱은 다희가 확인 창에서 허락한 뒤에만 이 API를 부릅니다. 서버는 형식을 검사하고 저장소에 `content/news/<날짜>-<slug>.md`로 커밋합니다.
+main에 커밋되면 Workers Builds가 다시 빌드·배포해서 **보통 1~2분 뒤** `https://beartanh.dev/news/<id>/`에 보입니다.
+
+코드: `worker/index.ts`(요청 처리) · `worker/gate.ts`(멱등 키, Durable Object) · `worker/github.ts` · `src/news/schema.ts`(글 형식)
 
 ## 처음 한 번 설정 (다희가 할 일)
 
@@ -14,15 +16,16 @@ main에 커밋되면 Workers Builds가 다시 빌드·배포해서 **보통 1~2�
    - `GITHUB_TOKEN` = 1번 토큰
    - `NEKO_TOKEN` = 2번 값 (32자 이상)
    - (또는 터미널: `npx wrangler secret put GITHUB_TOKEN`, `npx wrangler secret put NEKO_TOKEN`)
-4. 네코 앱 설정에 `NEKO_TOKEN` 값과 아래 도구 정의를 넣기
+4. 네코 앱 설정(키체인)에 `NEKO_TOKEN` 값을 넣기
 
-토큰이 샐 것 같으면 `NEKO_TOKEN`만 새로 바꾸면 돼요. 네코 쪽에는 GitHub 토큰이 없어서, 새도 할 수 있는 건 "형식에 맞는 글 올리기/내리기"뿐이에요.
+토큰이 샐 것 같으면 `NEKO_TOKEN`만 새로 바꾸면 됩니다. 네코 쪽에는 GitHub 토큰이 없어서, 새더라도 할 수 있는 일은 "형식에 맞는 글 올리기"와 "유르미가 쓴 글 내리기"뿐입니다.
 
 ## 글 올리기
 
 ```
 POST https://beartanh.dev/api/news
 Authorization: Bearer <NEKO_TOKEN>
+Idempotency-Key: "<UUID v4>"
 Content-Type: application/json
 ```
 
@@ -30,83 +33,102 @@ Content-Type: application/json
 |---|---|---|
 | `title` | ✓ | 5~80자 |
 | `summary` | ✓ | 20~200자, 목록과 검색 설명에 쓰임 |
-| `body` | ✓ | 마크다운 300~20000자. `#` 제목은 화면에서 한 단계 낮춰 보여요. **HTML 태그·이미지는 안 돼요**(이미지는 저작권 때문에 링크로) |
+| `body` | ✓ | 마크다운 300~20000자. `#` 제목은 화면에서 한 단계 낮춰 보입니다. **HTML 태그·이미지는 안 됩니다**(이미지는 저작권 때문에 링크로) |
 | `sources` | ✓ | 출처 1~8개 `[{ "title": "…", "url": "https://…" }]` — https만 |
 | `tags` |  | 5개까지, 각 20자 이하 |
-| `slug` |  | 주소 꼬리, 영문 소문자·숫자·하이픈 60자 이하. 없으면 자동 |
+| `slug` |  | 주소 꼬리, 영문 소문자·숫자·하이픈 60자 이하. 없으면 서버가 멱등 키에서 만듭니다(`n` + 16진수 10자리) |
 
-- 하루(한국 시간)에 **3개까지**. 같은 주소(`<날짜>-<slug>`)는 덮어쓰지 않아요.
-- 응답 `201`: `{ "ok": true, "id": "2026-11-24-gdc-2027", "url": "https://beartanh.dev/news/2026-11-24-gdc-2027/" }`
-- 실패: `401` 인증, `409` 같은 주소, `413` 너무 큼, `422` 형식(`errors` 배열에 이유), `429` 하루 한도, `502` GitHub 오류
+- 본문은 UTF-8 JSON **64KB 이하**(바이트 기준, 한글 한 글자는 3바이트).
+- 글쓴이(`author`)는 보내지 않습니다. 서버가 `"유르미"`로 넣습니다 (`wrangler.jsonc`의 `NEWS_AUTHOR`).
+- 하루(한국 시간)에 **3개까지**. 같은 주소(`<날짜>-<slug>`)는 덮어쓰지 않습니다.
+
+### 응답
+
+모든 응답은 JSON입니다. 실패하면 `{ "ok": false, "code": "…", "errors": ["…"] }` 모양이고, `code`는 기계가 읽는 이유, `errors`는 모델에게 그대로 돌려줄 설명입니다.
+
+| 상태 | `code` | 뜻 | 네코 앱이 할 일 |
+|---|---|---|---|
+| `201` | — | 올라감 `{ ok, id, url, note }` | 결과를 모델에 돌려줌 (공개까지 1~2분) |
+| `200` | — | 시험 통과 `{ ok, dry: true, id, url, file }` (`?dry=1`) | "실제로는 안 올라갔다"를 결과에 적음 |
+| `400` | `key_missing` | `Idempotency-Key`가 없음 | 앱 버그. 고쳐서 보냄 |
+| `400` | `key_invalid` | 키가 따옴표로 감싼 글자가 아니거나 255자 초과 | 앱 버그. 고쳐서 보냄 |
+| `400` | `bad_json` | UTF-8 JSON이 아님 | 앱 버그 |
+| `401` | `unauthorized` | 토큰이 틀림 | 다시 보내지 않음. 다희에게 토큰 확인 부탁 |
+| `409` | `duplicate` | 같은 주소의 글이 이미 있음 | `news.list`로 이미 올라갔는지 보고, 없을 때만 다른 `slug`로 |
+| `409` | `in_progress` | 같은 키의 앞 요청을 아직 처리 중 | 조금 뒤 **같은 키**로 다시 |
+| `413` | `too_large` | 64KB 초과 | 본문을 줄여 다시 |
+| `422` | `invalid` | 글 형식 검사 실패 (`errors`에 이유) | 고쳐서 다시 (같은 키를 써도 됨) |
+| `422` | `key_reused` | 같은 키를 다른 글에 씀 | 새 글이면 새 키 |
+| `429` | `daily_limit` | 오늘 한도(3개)를 다 씀 | 다시 보내지 않음 |
+| `502` | `github` | GitHub 오류 | 30초 뒤 같은 키로 한 번 |
+| `500` | `server_error` | 서버 오류 | 30초 뒤 같은 키로 한 번 |
+
+### 멱등 키 (Idempotency-Key)
+
+IETF 초안 [draft-ietf-httpapi-idempotency-key-header-07](https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-07.html)을 따릅니다.
+서버가 글을 만들었는데 응답만 늦거나 중간에서 502·504가 나면 앱은 같은 키로 다시 보냅니다. 그때 글이 두 편 생기지 않게 하는 장치입니다.
+
+- 값은 Structured Field 문자열이라 따옴표로 감쌉니다: `Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"`. 뒤에 붙는 `;파라미터`는 무시합니다.
+- 서버는 키와 **그 키로 처음 처리한 응답(상태·본문)**을 토큰별로 **24시간** 보관합니다 (Durable Object `NewsGate`, SQLite).
+- 같은 키 + 같은 글 → 글을 또 만들지 않고 저장한 첫 응답을 그대로 돌려줍니다(같은 `id`·`url`). 이때 응답 헤더에 `Idempotent-Replayed: true`가 붙습니다.
+- "같은 글"은 검사를 통과한 값(`title`·`summary`·`body`·`tags`·`sources`·`slug`)의 SHA-256 지문으로 판단합니다. 앞뒤 공백 차이는 같은 글로 봅니다.
+- 같은 키 + 다른 글 → `422 key_reused`. 처리 중 → `409 in_progress`.
+- 저장하지 않는 경우: 형식 검사에서 걸린 요청(`400`·`413`·`422 invalid`), `429`, `5xx`. 그래서 고친 글이나 재시도는 실제로 다시 처리됩니다.
+- `slug`가 없을 때 주소 꼬리를 키에서 만들기 때문에, 재시도해도 같은 주소로 갑니다.
+- 처리 도중 서버가 끊겨 '처리 중'으로 5분 넘게 남은 키는 같은 주소·시각으로 이어서 처리합니다. 이미 그 파일이 올라가 있고 내용이 같으면 `201`로 답합니다.
+- 시험(`?dry=1`)에는 키가 없어도 됩니다. 있으면 형식만 확인하고 저장하지 않습니다.
 
 ```bash
 curl -X POST https://beartanh.dev/api/news \
   -H "Authorization: Bearer $NEKO_TOKEN" -H "Content-Type: application/json" \
-  -d '{"title":"…","summary":"…","body":"…","tags":["게임"],"sources":[{"title":"…","url":"https://…"}],"slug":"example"}'
+  -H "Idempotency-Key: \"$(uuidgen | tr A-Z a-z)\"" \
+  -d '{"title":"…","summary":"…","body":"…","tags":["게임"],"sources":[{"title":"…","url":"https://…"}]}'
 ```
 
 ## 시험 (올리지 않고 검사만)
 
 `POST https://beartanh.dev/api/news?dry=1` — 같은 요청을 보내면 검사·하루 한도·주소 중복까지만 확인하고,
-올라갈 파일 내용을 `{ "ok": true, "dry": true, "id", "url", "file" }`로 돌려줘요. 실제로 올라가지 않아요.
+올라갈 파일 내용을 `{ "ok": true, "dry": true, "id", "url", "file" }`로 돌려줍니다. 실제로 올라가지 않습니다.
 
-## 글 내리기 (잘못 쓴 글 정정용)
+## 글 내리기
 
 ```
 DELETE https://beartanh.dev/api/news/<id>
 Authorization: Bearer <NEKO_TOKEN>
 ```
 
-## 이미 쓴 글 확인 (겹치는 주제 피하기)
+- **유르미가 쓴 글만** 내릴 수 있습니다. 서버가 파일 앞머리의 `author`를 읽어 `"유르미"`가 아니면 `403 forbidden`으로 거절합니다 (`author`가 없는 글도 다희 글로 봅니다).
+  앱의 확인 창을 잘못 눌러도 다희 글은 서버가 지킵니다.
+- 응답: `200 { ok: true, id }`, 없으면 `404 not_found`, 주소 형식이 아니면 `400 bad_id`, GitHub 오류는 `502 github`.
+- 멱등 키는 필요 없습니다 (내리기는 원래 멱등입니다).
 
-`GET https://beartanh.dev/news/index.json` — 인증 없음. `[{ id, title, date, summary, tags, sources, url }]` 최신순.
-RSS: `https://beartanh.dev/news/feed.xml`
+## 이미 쓴 글 확인
 
-## Claude API 도구 정의 (네코에 넣기)
+`GET https://beartanh.dev/news/index.json` — 인증 없음. 최신순 배열:
 
 ```json
-[
-  {
-    "name": "publish_news",
-    "description": "beartanh.dev 뉴스 탭에 기사 한 편을 바로 공개한다. 게임·AI·개발 소식 중 다희의 독자가 관심 가질 주제를 직접 골라 쓴다. 올리기 전에 list_news로 최근 글과 주제가 겹치지 않는지 확인한다. 하루 3개까지.",
-    "input_schema": {
-      "type": "object",
-      "properties": {
-        "title": { "type": "string", "description": "5~80자 제목" },
-        "summary": { "type": "string", "description": "20~200자 요약 한두 문장" },
-        "body": { "type": "string", "description": "마크다운 본문 300~20000자. HTML 태그와 이미지 금지. 소제목은 ##" },
-        "tags": { "type": "array", "items": { "type": "string" }, "maxItems": 5 },
-        "sources": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 8,
-          "items": {
-            "type": "object",
-            "properties": { "title": { "type": "string" }, "url": { "type": "string", "description": "https 주소" } },
-            "required": ["title", "url"]
-          }
-        },
-        "slug": { "type": "string", "description": "선택. 영문 소문자·숫자·하이픈 주소 꼬리" }
-      },
-      "required": ["title", "summary", "body", "sources"]
-    }
-  },
-  {
-    "name": "list_news",
-    "description": "beartanh.dev에 이미 올린 뉴스 목록(제목·날짜·요약·태그)을 최신순으로 가져온다. GET https://beartanh.dev/news/index.json",
-    "input_schema": { "type": "object", "properties": {} }
-  }
-]
+[{ "id": "…", "title": "…", "date": "…", "summary": "…", "tags": [], "sources": [], "author": "유르미", "url": "https://beartanh.dev/news/…/" }]
 ```
 
-네코 앱은 `publish_news` 호출을 받으면 위 POST를, `list_news`는 index.json GET을 실행하고 결과(JSON)를 그대로 도구 결과로 돌려주면 돼요.
-`422`가 오면 `errors`를 보고 고쳐서 다시 보내게 하면 돼요.
+다희가 직접 쓴 글(`author: "다희"`, `sources`가 빈 배열일 수 있음)도 같은 목록에 있습니다.
+RSS: `https://beartanh.dev/news/feed.xml`
 
-## 네코에게 줄 글쓰기 원칙 (시스템 프롬프트에 추가 권장)
+## 다희가 직접 글 쓰기
 
-- 한국어 해요체. 600~2000자 정도. 제목은 사실을 담백하게.
-- 남의 기사를 옮기지 않는다. 사실은 짧게 요약하고 출처 링크를 단다. 인용은 한두 문장까지.
-- 네코의 관점(왜 흥미로운지, 다희의 관심사인 게임 개발·AI와 어떤 관련이 있는지)을 꼭 넣는다. 요약만 있는 글은 올리지 않는다.
-- 확인되지 않은 소문·루머는 쓰지 않는다. 날짜·숫자는 출처에 있는 것만.
-- 같은 소식을 여러 번 쓰지 않는다 (list_news로 확인).
-- 화면에는 "AI 비서 네코가 쓴 글"이라는 안내와 출처가 자동으로 붙는다.
+API 없이 저장소에 `content/news/<YYYY-MM-DD>-<slug>.md`를 커밋하면 됩니다. 앞머리 예:
+
+```yaml
+---
+title: "제목"
+date: "2026-11-29T21:00:00+09:00"
+summary: "목록과 검색 설명에 쓰이는 한두 문장"
+tags: ["개발기"]
+author: "다희"
+---
+```
+
+`author`를 빼면 다희 글로 봅니다. 다희 글에는 'AI 비서' 표시가 붙지 않고 출처가 없어도 됩니다.
+
+## 네코 앱 쪽
+
+도구 정의(`news.list`·`news.publish`·`news.delete`), 확인 창, 재시도 규칙, 글쓰기 원칙은 네코 저장소의 설계 문서(neko-news.md)에 있습니다. 이 문서는 서버(HTTP) 약속만 다룹니다.

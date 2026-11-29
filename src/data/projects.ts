@@ -1,6 +1,6 @@
 // 프로젝트 목록 — 프로젝트 페이지(/projects/)와 상세 페이지(/projects/<slug>/), 홈의 '프로젝트'가 모두 여기서 나옵니다.
 // 개발한 순서대로 번호(P-000…)를 매기고, 새 프로젝트는 배열 끝에 더하면 됩니다. 화면에는 최신 것부터 보입니다.
-// 글(why·how·now)은 '~니다' 말투로 짧게. 대표 이미지는 public/projects/<slug>.png (없으면 tint 바탕 + mark)
+// 글(why·how)은 '~니다' 말투로 짧게. 대표 이미지는 public/projects/<slug>.png (없으면 tint 바탕 + mark)
 
 export type ProjectStatus = 'live' | 'wip' | 'archived';
 
@@ -27,7 +27,6 @@ export interface Project {
   mark?: 'bear' | 'gamepad';
   why: string[];
   how: string[];
-  now: string[];
 }
 
 export const projects: Project[] = [
@@ -38,7 +37,7 @@ export const projects: Project[] = [
     date: '2026.10',
     status: 'live',
     tagline: '만든 것들을 모아 두는 곳',
-    summary: '지금 보고 계신 이 사이트입니다. 직접 만든 프로젝트를 모아 두고, 개발 이야기와 AI 비서 네코가 고른 소식을 올립니다.',
+    summary: '지금 보고 계신 이 사이트입니다. 직접 만든 프로젝트를 모아 두고, 개발 이야기와 AI 비서 네코 유르미가 고른 소식을 올립니다.',
     stack: ['React', 'Vite', 'Cloudflare Workers'],
     url: 'https://beartanh.dev/',
     tint: '#D6E4F0',
@@ -46,9 +45,8 @@ export const projects: Project[] = [
     why: ['만든 것들이 여기저기 흩어져 있어서, 한 주소에서 보고 소개할 수 있는 곳이 필요했습니다.'],
     how: [
       'React와 Vite로 만들고, 빌드할 때 페이지마다 화면을 미리 그려 HTML에 넣습니다. 그래서 자바스크립트를 실행하지 않는 검색로봇도 내용을 읽을 수 있습니다.',
-      '글은 저장소의 마크다운 파일입니다. 네코가 쓴 글은 발행 API로 들어오고, Cloudflare Worker가 형식을 검사한 뒤 저장소에 올리면 사이트가 다시 배포됩니다.'
-    ],
-    now: ['운영 중입니다. 프로젝트가 생길 때마다 여기에 기록합니다.']
+      '글은 저장소의 마크다운 파일입니다. 유르미가 쓴 글은 발행 API로 들어오고, Cloudflare Worker가 형식을 검사한 뒤 저장소에 올리면 사이트가 다시 배포됩니다.'
+    ]
   },
   {
     id: 'P-001',
@@ -61,14 +59,13 @@ export const projects: Project[] = [
       '친구들 단톡방 봇으로 시작한 확률 강화 웹게임입니다. 무기를 강화하다 깨지면 처음부터 다시 하고, 파티 레이드·채굴·랭킹으로 같이 즐깁니다.',
     stack: ['Node.js', 'Supabase', 'Vercel'],
     url: 'https://ganghwa.beartanh.dev/',
-    tint: '#E5DCCB',
-    mark: 'gamepad',
+    image: '/projects/ganghwa-rpg.png',
+    tint: '#211B17',
     why: ['친구들 단톡방에서 돌리던 강화 봇이 생각보다 오래 사랑받아서, 웹에서도 같이 즐길 수 있게 게임으로 키웠습니다.'],
     how: [
       '무기를 강화할수록 성공 확률은 내려가고, 깨지면 처음부터 다시 시작합니다. 버튼 한 번이 주는 긴장감이 핵심입니다.',
       '혼자 하는 강화에 더해 파티 레이드, 채굴, 랭킹으로 친구들과 같이 즐길 거리를 넣었습니다. 서버는 Node.js, 데이터는 Supabase에 두고 Vercel에서 운영합니다.'
-    ],
-    now: ['운영 중입니다.']
+    ]
   },
   {
     id: 'P-002',
@@ -90,8 +87,7 @@ export const projects: Project[] = [
       '매주 월요일 스팀 인기 게임 100개와 무료 게임 20개를 골라, 언어마다 최근 도움이 된 리뷰를 모읍니다. Claude가 언어권별로 좋았던 점과 아쉬운 점을 한국어로 정리하고, 문장마다 근거 리뷰 링크를 답니다.',
       '긍정률·가격·판정 같은 숫자는 AI가 아니라 스팀 수치로 코드가 계산합니다. 가격은 매일 다시 확인해 기록하고, "구매 각"부터 "이건 패스"까지 판정을 매깁니다.',
       '서버 없이 GitHub Actions가 수집과 요약을 돌리고, 결과를 정적 페이지로 만들어 Cloudflare Workers에 배포합니다.'
-    ],
-    now: ['운영 중입니다. 주간 리포트와 매일의 가격 기록이 쌓이고 있습니다.']
+    ]
   }
 ];
 

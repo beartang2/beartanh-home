@@ -83,14 +83,6 @@ export const Icon = {
       <rect x="2" y="4" width="20" height="16" rx="2" />
     </Svg>
   ),
-  cat: () => (
-    <Svg size={18}>
-      <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z" />
-      <path d="M8 14v.5" />
-      <path d="M16 14v.5" />
-      <path d="M11.25 16.25h1.5L12 17l-.75-.75Z" />
-    </Svg>
-  ),
   arrowRight: () => (
     <Svg size={18}>
       <path d="M5 12h14" />
@@ -101,6 +93,53 @@ export const Icon = {
     <Svg size={20}>
       <path d="M7 7h10v10" />
       <path d="M7 17 17 7" />
+    </Svg>
+  ),
+  // 개인정보 처리방침 '한눈에 보기' (Lucide: file-text, clock, share-2, globe, cookie, message-circle)
+  fileText: () => (
+    <Svg size={22}>
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+      <path d="M10 9H8" />
+      <path d="M16 13H8" />
+      <path d="M16 17H8" />
+    </Svg>
+  ),
+  clock: () => (
+    <Svg size={22}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" />
+    </Svg>
+  ),
+  share: () => (
+    <Svg size={22}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.59 13.51 6.83 3.98" />
+      <path d="m15.41 6.51-6.82 3.98" />
+    </Svg>
+  ),
+  globe: () => (
+    <Svg size={22}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <path d="M2 12h20" />
+    </Svg>
+  ),
+  cookie: () => (
+    <Svg size={22}>
+      <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
+      <path d="M8.5 8.5v.01" />
+      <path d="M16 15.5v.01" />
+      <path d="M12 12v.01" />
+      <path d="M11 17v.01" />
+      <path d="M7 14v.01" />
+    </Svg>
+  ),
+  message: () => (
+    <Svg size={22}>
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
     </Svg>
   ),
   gamepad: () => (
@@ -220,16 +259,9 @@ export function SiteHeader({ route }: { route: Route }) {
             </a>
           )}
         </div>
-        <div className="drawer-neko">
-          <p className="drawer-neko-title">
-            <Icon.cat />
-            네코
-          </p>
-          <p>
-            <span className="sent">다희가 만들고 있는 AI 비서입니다.</span> <span className="sent">이 사이트에 게임·AI 소식도 씁니다.</span>
-          </p>
-          <a href="/news/">Blog →</a>
-        </div>
+        <a className="drawer-privacy" href="/privacy/">
+          개인정보 처리방침
+        </a>
       </aside>
     </>
   );
@@ -243,7 +275,9 @@ export function Footer() {
         <a href="/projects/">Projects</a>
         <a href="/news/">Blog</a>
         <a href="/about/">About</a>
-        <a href="/privacy/">개인정보 처리방침</a>
+        <a className="foot-privacy" href="/privacy/">
+          개인정보 처리방침
+        </a>
         {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}
       </span>
     </footer>

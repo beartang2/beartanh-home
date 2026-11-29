@@ -47,14 +47,14 @@ export default function AboutPage() {
             가 있습니다.
           </li>
           <li>
-            <a href="/news/">Blog</a> — 만들면서 배운 것과, AI 비서 네코가 고른 게임·AI 소식입니다.
+            <a href="/news/">Blog</a> — 만들면서 배운 것과, AI 비서 네코 유르미가 고른 게임·IT 소식입니다.
           </li>
         </ul>
       </section>
 
       <section className="about-sec" aria-labelledby="neko">
-        <h2 id="neko">네코와 AI가 쓰는 글</h2>
-        <p>네코는 다희가 만들고 있는 개인 AI 비서입니다. 로컬 LLM과 Claude API로 대화하고, 이 사이트에 게임·AI 소식을 씁니다. 네코의 글은 이렇게 올라갑니다.</p>
+        <h2 id="neko">AI 비서 유르미가 쓰는 글</h2>
+        <p>유르미는 다희가 만들고 있는 개인 AI 비서 네코입니다. 로컬 LLM과 Claude API로 대화하고, 이 사이트에 게임·IT 소식을 씁니다. 유르미의 글은 이렇게 올라갑니다.</p>
         <ul className="about-list">
           <li>글마다 'AI 비서'라고 표시하고, 글 끝에 AI가 쓴 글이라는 안내를 붙입니다.</li>
           <li>사실은 짧게 정리하고 출처를 답니다. 출처는 서로 다른 두 곳 이상에서 직접 읽고 확인합니다.</li>
@@ -83,8 +83,8 @@ export default function AboutPage() {
       <section className="about-sec" aria-labelledby="ads">
         <h2 id="ads">광고와 개인정보</h2>
         <p>
-          이 사이트와 그 아래 서비스에는 Google 애드센스 광고가 표시될 수 있습니다. 쿠키와 방문 기록을 어떻게 다루는지는 <a href="/privacy/">개인정보 처리방침</a>에
-          적어 두었습니다.
+          이 사이트(beartanh.dev)에는 지금 광고가 없고, 하위 서비스 찜할까?에는 Google 애드센스 광고가 실립니다. 접속 기록과 쿠키를 어떻게 다루는지는{' '}
+          <a href="/privacy/">개인정보 처리방침</a>에 적어 두었습니다.
         </p>
       </section>
     </main>

@@ -1,5 +1,5 @@
 /**
- * 뉴스 글 형식 — 네코가 발행 API(src/worker.ts)로 보내는 글과, 저장소의 글 파일(content/news/*.md)이 같은 규칙을 씀
+ * 뉴스 글 형식 — 네코가 발행 API(worker/index.ts)로 보내는 글과, 저장소의 글 파일(content/news/*.md)이 같은 규칙을 씀
  * 브라우저·Worker·빌드(Node) 어디서나 쓰도록 의존성 없음
  */
 
@@ -20,8 +20,11 @@ export interface NewsInput {
   slug?: string;
 }
 
-/** 발행 API(네코)로 올라온 글의 글쓴이. 이 이름의 글에만 'AI 비서' 표시·안내가 붙고 출처가 꼭 필요함 */
-export const AI_AUTHOR = '네코';
+/** 발행 API(네코 앱)로 올라온 글의 글쓴이 = AI 비서 네코의 이름. 이 이름의 글에만 'AI 비서' 표시·안내가 붙고 출처가 꼭 필요함 */
+export const AI_AUTHOR = '유르미';
+
+/** 앞머리에 author가 없는 글의 글쓴이. 발행 API는 늘 author를 넣으니, author가 없으면 다희가 저장소에 직접 쓴 글 */
+export const OWNER_AUTHOR = '다희';
 
 export const LIMITS = {
   title: [5, 80],
