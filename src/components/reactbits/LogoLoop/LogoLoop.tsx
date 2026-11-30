@@ -1,6 +1,7 @@
 /*
  * LogoLoop — React Bits (https://reactbits.dev, github.com/DavidHDev/react-bits @ 424f86f, ts-default)
  * Copyright (c) 2026 David Haz. MIT + Commons Clause — see ../LICENSE.md
+ * 바꾼 곳: 손가락으로 끌 때 바로 취소되던 문제 (lostpointercapture를 root 것만 받음)
  */
 'use client';
 
@@ -989,7 +990,13 @@ const createEngine = (
   root.addEventListener('pointermove', onMove);
   root.addEventListener('pointerup', onUp);
   root.addEventListener('pointercancel', onCancel);
-  root.addEventListener('lostpointercapture', onCancel);
+  // 손가락(touch)은 누른 순간 안쪽 요소가 포인터를 '암묵적으로' 잡고 있어서, root.setPointerCapture로 옮기면
+  // 그 안쪽 요소에서 lostpointercapture가 생겨 위로 올라옴 → 끌기가 시작하자마자 취소되던 문제 (beartanh.dev 2026-11-30 수정).
+  // root 자신이 잃은 경우만 취소로 봄
+  const onLostCapture = (e: PointerEvent) => {
+    if (e.target === root) onCancel(e);
+  };
+  root.addEventListener('lostpointercapture', onLostCapture);
   root.addEventListener('click', onClick, true);
   root.addEventListener('dragstart', onDragStart);
   root.addEventListener('focusin', onFocusIn);
@@ -1055,7 +1062,7 @@ const createEngine = (
     root.removeEventListener('pointermove', onMove);
     root.removeEventListener('pointerup', onUp);
     root.removeEventListener('pointercancel', onCancel);
-    root.removeEventListener('lostpointercapture', onCancel);
+    root.removeEventListener('lostpointercapture', onLostCapture);
     root.removeEventListener('click', onClick, true);
     root.removeEventListener('dragstart', onDragStart);
     root.removeEventListener('focusin', onFocusIn);

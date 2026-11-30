@@ -200,11 +200,16 @@ export function SiteHeader({ route }: { route: Route }) {
     else if (wasOpen.current) toggleRef.current?.focus({ preventScroll: true });
     wasOpen.current = open;
     if (!open) return;
+    // 열려 있는 동안 뒤 페이지 스크롤 잠금 (styles.css html.menu-open) — 사이드바 위에서 끌어도 본문이 움직이지 않게
+    document.documentElement.classList.add('menu-open');
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.documentElement.classList.remove('menu-open');
+      window.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   return (
