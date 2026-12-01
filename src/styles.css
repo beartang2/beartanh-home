@@ -164,13 +164,14 @@ h3,
   display: block;
 }
 
+/* 본문 폭: 데스크톱에서 좌우 여백이 너무 남아서 1120 → 1280px (2026-12-01). 넓은 화면에선 옆 여백을 조금 더 */
 .wrap {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1280px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: clamp(16px, 4vw, 24px);
-  padding-right: clamp(16px, 4vw, 24px);
+  padding-left: clamp(16px, 4vw, 32px);
+  padding-right: clamp(16px, 4vw, 32px);
 }
 
 .glass {
@@ -1071,7 +1072,7 @@ html.menu-open body {
 }
 
 .page--narrow {
-  max-width: 800px;
+  max-width: 860px; /* 글·소개: 읽기 좋은 줄 길이는 지키되 조금 넓게 (800 → 860) */
 }
 
 .page-head {
@@ -2292,7 +2293,7 @@ button.btn:not(.glass):not(.btn--primary):not(.btn--danger) {
 }
 
 .write--edit {
-  max-width: 1280px;
+  max-width: 1400px;
 }
 
 .write-head {
