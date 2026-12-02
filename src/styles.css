@@ -565,6 +565,11 @@ html.menu-open body {
   color: var(--sub);
 }
 
+/* 글 페이지의 요약은 본문이 넓어진 만큼 같이 (30em이면 세 줄로 좁게 꺾였음) */
+.article .lead {
+  max-width: 46em;
+}
+
 .cta {
   display: flex;
   flex-wrap: wrap;
@@ -1139,7 +1144,7 @@ html.menu-open body {
 }
 
 .page--narrow {
-  max-width: 860px; /* 글·소개: 읽기 좋은 줄 길이는 지키되 조금 넓게 (800 → 860) */
+  max-width: 1000px; /* 글·소개·프로젝트 상세·처리방침 (800 → 860 → 1000, 2026-12-02: 본문을 더 넓게) */
 }
 
 .page-head {
