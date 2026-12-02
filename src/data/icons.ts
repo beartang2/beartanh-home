@@ -1,10 +1,9 @@
 // 기술 로고 모음 — 홈의 로고 바와 '쓰는 기술' 탭이 여기서 그림을 가져갑니다.
 //  - 대부분 simple-icons (CC0, 각 회사 상표 — 기술 이름을 보여 주는 용도로만)
-//  - simple-icons에 없는 C#·Java·SQL Server·VS Code·Visual Studio는 Devicon (./devicons.ts, MIT)
+//  - simple-icons에 없는 C#·Java·SQL Server·VS Code·Visual Studio와 파란 육각형 C는 Devicon (./devicons.ts, MIT)
 //  - 공식 로고가 없는 도구(llama.cpp·Procreate·Nomad Sculpt)는 Lucide 선 아이콘 (ISC)
 import {
   siBlender,
-  siC,
   siClaude,
   siCloudflareworkers,
   siDbeaver,
@@ -49,7 +48,6 @@ const TUNE: Record<string, string> = {
   '61DAFB': '#149ECA',
   FCC624: '#C99A00',
   '3FCF8E': '#2FB67C',
-  A8B9CC: '#5B7290',
   F7DF1E: '#D9BC00'
 };
 
@@ -65,7 +63,7 @@ const lucide = (paths: string[]): Glyph => ({ viewBox: '0 0 24 24', paths, kind:
 export const glyphs = {
   unity: si(siUnity),
   csharp: { ...devicons.csharp, kind: 'fill' },
-  c: si(siC),
+  c: { ...devicons.c, kind: 'fill' },
   java: { ...devicons.java, kind: 'fill' },
   javascript: si(siJavascript),
   typescript: si(siTypescript),

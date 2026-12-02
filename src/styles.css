@@ -49,6 +49,7 @@
   --danger-btn: #b5503e;
   --danger-btn-hover: #9e4535;
   --sky-rgb: 58, 107, 150;
+  --seg-fade: #f5f8fb; /* 탭 유리(흰색 55%)가 바탕 위에 얹힌 색 */
   color-scheme: light dark;
 }
 
@@ -96,6 +97,7 @@
     --danger-btn: #b9533f;
     --danger-btn-hover: #c8604b;
     --sky-rgb: 143, 184, 220;
+    --seg-fade: #202933;
   }
 }
 
@@ -830,13 +832,78 @@ html.menu-open body {
   gap: 32px;
 }
 
+.seg-wrap {
+  position: relative;
+  display: flex;
+  justify-self: start;
+  min-width: 0; /* 탭 줄이 화면보다 넓어도 감싸개는 화면 안에 → 탭 줄이 옆으로 밀림 */
+  max-width: 100%;
+}
+
 .seg {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px;
-  justify-self: start;
   padding: 5px;
   border-radius: 16px;
+}
+
+/* 탭이 더 있는 쪽 끝: 흐림 + 화살표 (폰에서 탭이 옆으로 밀릴 때만 켜짐, StackTabs.tsx) */
+.seg-more {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 46px;
+  display: grid;
+  align-items: center;
+  border: 0;
+  padding: 0 8px;
+  color: var(--ink-2);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.seg-more.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.seg-more--right {
+  right: 6px;
+  justify-items: end;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(to right, transparent, var(--seg-fade) 60%);
+}
+
+.seg-more--left {
+  left: 6px;
+  justify-items: start;
+  border-radius: 12px 0 0 12px;
+  background: linear-gradient(to left, transparent, var(--seg-fade) 60%);
+}
+
+.seg-more svg {
+  width: 17px;
+  height: 17px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 처음 보일 때 화살표가 살짝 두 번 움직여 밀 수 있다는 걸 알려 줌 */
+  .seg-more--right.is-on svg {
+    animation: seg-nudge 1.1s ease-in-out 0.9s 2;
+  }
+}
+
+@keyframes seg-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateX(4px);
+  }
 }
 
 .seg-btn {
