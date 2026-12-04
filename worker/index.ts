@@ -18,10 +18,11 @@
  */
 import { AI_AUTHOR, kstDate, LIMITS, newsId, toNewsFile, validateNews } from '../src/news/schema';
 import { fail, SITE, type ApiResult, type Env } from './env';
-import { authorOf, deleteNewsFile, GitHubError, listNewsFiles, readNewsFile } from './github';
+import { authorOf, commitFiles, committer, deleteNewsFile, fileExists, GitHubError, listNewsFiles, NEWS_DIR, readNewsFile } from './github';
+import { parseNewsFile } from './frontmatter';
 import { fingerprint, parseIdempotencyKey, sha256Hex } from './idempotency';
 import { verifyAccess } from './access';
-import { bodyImageChanges } from './images';
+import { bodyImageChanges, nekoThumbnail, thumbPath } from './images';
 import { admin } from './admin';
 
 export { NewsGate } from './gate';
@@ -76,12 +77,16 @@ async function publish(req: Request, env: Env, dry: boolean): Promise<Response> 
   // 2) 본문 검사 — 검사에서 걸린 요청은 키를 저장하지 않음 → 고친 글을 같은 키로 다시 보내도 됨
   const body = await readJson(req);
   if (!body.ok) return respond(body.res);
-  const check = validateNews(body.value);
+  // 썸네일은 그림 데이터({ data })로 받으므로 글 검사(주소만 받는 칸)에서는 뺌
+  const { thumbnail: thumbIn, images: imagesIn, ...fields } = (body.value && typeof body.value === 'object' ? body.value : {}) as Record<string, unknown>;
+  const check = validateNews(fields);
   if (!check.ok) return respond(fail(422, 'invalid', ...check.errors));
   const v = check.value;
-  // 본문 그림 (worker/images.ts): 이름·형식·크기 확인 → 시험(dry)에서도 같이 확인해 틀린 이름이면 맞는 이름을 알려 줌
-  const pics = await bodyImageChanges(env, v.body, (body.value as { images?: unknown } | null)?.images);
+  // 본문 그림·썸네일 (worker/images.ts): 이름·형식·크기 확인 → 시험(dry)에서도 같이 확인해 틀린 이름이면 맞는 이름을 알려 줌
+  const pics = await bodyImageChanges(env, v.body, imagesIn);
   if (!pics.ok) return respond(pics.res);
+  const thumb = await nekoThumbnail(thumbIn);
+  if (!thumb.ok) return respond(thumb.res);
 
   // 주소 꼬리가 없으면 키에서 만듦 → 같은 키로 재시도하면 같은 주소 (키가 없는 시험은 시각으로)
   const autoSlug = k.ok ? `n${(await sha256Hex(k.key)).slice(0, 10)}` : `n${Date.now().toString(36)}`;
@@ -94,14 +99,20 @@ async function publish(req: Request, env: Env, dry: boolean): Promise<Response> 
     if (files.some((f) => f.name === `${id}.md`)) return respond(fail(409, 'duplicate', `이미 있는 주소예요: ${id}`));
     const today = files.filter((f) => f.name.startsWith(`${date}-`)).length;
     if (today >= LIMITS.perDay) return respond(fail(429, 'daily_limit', `오늘은 이미 ${today}개를 올렸어요 (하루 ${LIMITS.perDay}개까지)`));
-    const file = toNewsFile(v, new Date(now).toISOString(), env.NEWS_AUTHOR ?? AI_AUTHOR);
-    return respond({ status: 200, body: { ok: true, dry: true, id, url: `${SITE}/news/${id}/`, file, images: pics.changes.map((c) => c.path.replace(/^public/, '')) } });
+    const thumbnail = thumb.thumb ? thumbPath(id, thumb.thumb) : undefined;
+    const file = toNewsFile({ ...v, ...(thumbnail ? { thumbnail } : {}) }, new Date(now).toISOString(), env.NEWS_AUTHOR ?? AI_AUTHOR);
+    return respond({
+      status: 200,
+      body: { ok: true, dry: true, id, url: `${SITE}/news/${id}/`, file, images: pics.changes.map((c) => c.path.replace(/^public/, '')), thumbnail: thumbnail ?? null }
+    });
   }
 
   // 3) 키는 토큰별로 나눠 보관 (토큰을 바꾸면 예전 키와 섞이지 않게)
   const scope = (await sha256Hex(env.NEKO_TOKEN)).slice(0, 16);
   const gate = env.NEWS_GATE.getByName('neko');
-  const res = await gate.publish(`${scope}:${k.ok ? k.key : ''}`, await fingerprint(v), v, autoSlug, pics.changes);
+  // 같은 글인지(지문)에 썸네일도 넣음 — 썸네일이 없으면 예전 지문 그대로
+  const fp = thumb.thumb ? await sha256Hex(`${await fingerprint(v)}:${thumb.thumb.hash}`) : await fingerprint(v);
+  const res = await gate.publish(`${scope}:${k.ok ? k.key : ''}`, fp, v, autoSlug, pics.changes, thumb.thumb);
   return new Response(res.json, {
     status: res.status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...(res.replayed ? { 'idempotent-replayed': 'true' } : {}) }
@@ -115,6 +126,13 @@ async function unpublish(id: string, env: Env): Promise<Response> {
   // 네코 토큰으로는 네코가 쓴 글만 (다희 글은 앱의 확인 창을 잘못 눌러도 서버가 막음)
   const ai = env.NEWS_AUTHOR ?? AI_AUTHOR;
   if (authorOf(file.text) !== ai) return respond(fail(403, 'forbidden', `${ai}가 쓴 글만 내릴 수 있어요`));
+  // 썸네일이 있으면 글과 함께 커밋 하나로 지움 (본문 그림은 다른 글이 같이 쓸 수 있어 남김)
+  const thumb = parseNewsFile(file.text)?.head.thumbnail;
+  const thumbFile = typeof thumb === 'string' && LIMITS.thumbnail.test(thumb) ? `public${thumb}` : null;
+  if (thumbFile && (await fileExists(env, thumbFile))) {
+    await commitFiles(env, `news: 내림 ${id}`, [{ path: `${NEWS_DIR}/${id}.md`, delete: true }, { path: thumbFile, delete: true }], committer(ai));
+    return respond({ status: 200, body: { ok: true, id } });
+  }
   const del = await deleteNewsFile(env, id, file.sha, ai);
   if (del !== true) return respond(fail(502, 'github', `GitHub에서 지우지 못했어요 (${del})`));
   return respond({ status: 200, body: { ok: true, id } });

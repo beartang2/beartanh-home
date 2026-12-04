@@ -64,16 +64,45 @@ const pages = [
     description: '다희가 만들면서 배운 것을 적는 개발기와, AI 네코 유르미가 고른 게임·IT 소식입니다.',
     lastmod: news[0] ? kstDay(news[0].date) : undefined
   },
-  ...news.map((n) => ({
-    path: `/news/${n.id}/`,
-    route: { kind: 'article', id: n.id },
-    article: n,
-    title: `${n.title} | BeartanH`,
-    description: n.summary,
-    image: n.thumbnail ? `${SITE}${n.thumbnail}` : undefined,
-    type: 'article',
-    lastmod: kstDay(n.date)
-  })),
+  ...news.map((n) => {
+    // 공유·검색 그림: 썸네일, 없으면 본문 첫 그림 (사이트 기본 그림은 글을 나타내지 않아 구조화 데이터엔 안 넣음)
+    const first = /<figure class="figure"><img src="(\/news-images\/[^"]+)"/.exec(n.html)?.[1];
+    const pic = n.thumbnail ?? first;
+    const image = pic ? `${SITE}${pic}` : undefined;
+    const url = `${SITE}/news/${n.id}/`;
+    const ai = n.author === '유르미';
+    return {
+      path: `/news/${n.id}/`,
+      route: { kind: 'article', id: n.id },
+      article: n,
+      title: `${n.title} | BeartanH`,
+      description: n.summary,
+      image,
+      type: 'article',
+      published: n.date,
+      modified: n.updated ?? n.date,
+      // 구조화 데이터 (2026-12-04, Google 'Article' 문서의 권장 칸): 다희 글은 BlogPosting, 유르미(AI 네코) 글은 NewsArticle.
+      // 글쓴이는 화면에 보이는 그대로 — 사람인 다희는 Person, AI인 유르미는 사람이 아니라서 Organization(소개 페이지에 AI라고 밝혀 둠)
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': ai ? 'NewsArticle' : 'BlogPosting',
+        headline: n.title,
+        description: n.summary,
+        url,
+        mainEntityOfPage: url,
+        datePublished: n.date,
+        dateModified: n.updated ?? n.date,
+        inLanguage: 'ko',
+        ...(n.tags.length ? { keywords: n.tags.join(', ') } : {}),
+        ...(image ? { image: [image] } : {}),
+        author: ai
+          ? { '@type': 'Organization', name: '유르미', description: 'BeartanH의 AI 네코', url: `${SITE}/about/` }
+          : { '@type': 'Person', name: '다희', alternateName: 'BeartanH', url: `${SITE}/about/` },
+        publisher: { '@type': 'Organization', name: 'BeartanH', url: `${SITE}/` }
+      },
+      lastmod: kstDay(n.updated ?? n.date) // 고친 글은 고친 날 (검색엔진이 다시 가져가게)
+    };
+  }),
   {
     path: '/about/',
     route: { kind: 'about' },
@@ -130,9 +159,17 @@ function head(html, p) {
   set(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${esc(url)}" />`);
   set(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(p.title)}" />`);
   set(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(p.description)}" />`);
-  if (p.image) set(/<meta property="og:image" [^>]*>/, `<meta property="og:image" content="${esc(p.image)}" />`);
+  if (p.image) {
+    set(/<meta property="og:image" [^>]*>/, `<meta property="og:image" content="${esc(p.image)}" />`);
+    // 기본 공유 그림(1200×630)과 다른 그림이면 크기·설명도 그 그림 것으로 — 크기를 모르면(썸네일) 크기 줄을 뺌
+    const size = /-(\d{1,5})x(\d{1,5})\.\w+$/.exec(p.image);
+    set(/<meta property="og:image:width"[^>]*>/, size ? `<meta property="og:image:width" content="${size[1]}" />` : '');
+    set(/<meta property="og:image:height"[^>]*>/, size ? `<meta property="og:image:height" content="${size[2]}" />` : '');
+    set(/<meta property="og:image:alt"[^>]*>/, `<meta property="og:image:alt" content="${esc(p.title)}" />`);
+  }
   const extra = [fontLink];
   if (p.jsonLd) extra.push(`<script type="application/ld+json">${scriptJson(p.jsonLd)}</script>`);
+  if (p.published) extra.push(`<meta property="article:published_time" content="${esc(p.published)}" />`, `<meta property="article:modified_time" content="${esc(p.modified ?? p.published)}" />`);
   if (p.path.startsWith('/news/')) extra.push(`<link rel="alternate" type="application/rss+xml" title="BeartanH Devlog &amp; News" href="${SITE}/news/feed.xml" />`);
   return html.replace('</head>', `${extra.join('\n')}\n</head>`);
 }

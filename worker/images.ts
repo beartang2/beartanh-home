@@ -13,6 +13,7 @@
 import { bodyImageRefs, LIMITS } from '../src/news/schema';
 import { fail, type ApiResult, type Env } from './env';
 import { fileExists, type FileChange } from './github';
+import { sha256Hex } from './idempotency';
 
 export const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 
@@ -128,4 +129,31 @@ export async function bodyImageChanges(env: Env, body: string, images: unknown):
     else if (!data && !exists) errors.push(`본문의 그림 ${src} 이(가) 없습니다. images로 같이 보내 주십시오`);
   }
   return errors.length ? bad(...errors) : { ok: true, changes };
+}
+
+/** 네코가 보낸 썸네일 (2026-12-04) — 저장 이름은 글 id가 정해진 뒤 thumbPath로 */
+export interface NekoThumb {
+  base64: string;
+  ext: ImageExt;
+  /** base64 글자의 SHA-256 앞 8자 (관리 API 썸네일과 같은 규칙) */
+  hash: string;
+}
+export const thumbPath = (id: string, t: NekoThumb) => `/news-images/${id}-${t.hash}.${t.ext}`;
+
+/**
+ * 썸네일: 목록·글 맨 위·공유 미리보기에 1200×630(1.91:1)으로 잘라 보임 → 비율이 크게 다르면 받지 않음
+ * (Worker에는 그림을 줄이거나 자를 도구가 없어서 보내는 쪽이 맞춰 보냄. 글쓰기 페이지는 브라우저가 맞춰 줌)
+ */
+export async function nekoThumbnail(input: unknown): Promise<{ ok: true; thumb: NekoThumb | null } | { ok: false; res: ApiResult }> {
+  const bad = (why: string) => ({ ok: false as const, res: fail(422, 'bad_image', why) });
+  if (input === undefined || input === null) return { ok: true, thumb: null };
+  if (typeof input !== 'object' || Array.isArray(input)) return bad('thumbnail: { "data": "<base64>" } 모양으로 보내 주십시오');
+  const img = decodeImage((input as { data?: unknown }).data, '썸네일');
+  if (!img.ok) return bad(img.why);
+  const size = imageSize(img.bytes, img.ext);
+  if (!size) return bad('썸네일의 가로·세로를 읽지 못했습니다');
+  const ratio = size.w / size.h;
+  if (size.w < 600 || size.h < 315) return bad(`썸네일이 너무 작습니다 (${size.w}×${size.h}). 1200×630을 권합니다`);
+  if (ratio < 1.6 || ratio > 2.2) return bad(`썸네일 비율이 맞지 않습니다 (${size.w}×${size.h}, ${ratio.toFixed(2)}:1). 1200×630(1.91:1)에 맞춰 주십시오`);
+  return { ok: true, thumb: { base64: img.base64, ext: img.ext, hash: (await sha256Hex(img.base64)).slice(0, 8) } };
 }
