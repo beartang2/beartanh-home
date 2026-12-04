@@ -18,7 +18,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { AI_AUTHOR, LIMITS, newsId, kstDate, toNewsFile, type NewsInput } from '../src/news/schema';
 import { fail, SITE, type ApiResult, type Env } from './env';
-import { createNewsFile, listNewsFiles, readNewsFile } from './github';
+import { commitFiles, committer, createNewsFile, listNewsFiles, NEWS_DIR, readNewsFile, type FileChange } from './github';
 
 const KEEP_MS = 24 * 3_600_000;
 /** '처리 중'으로 남은 채 이만큼 지나면 Worker가 중간에 끊긴 것으로 보고 같은 id·시각으로 이어서 처리 */
@@ -42,7 +42,7 @@ const out = (r: ApiResult): PublishResult => ({ status: r.status, json: JSON.str
 const created = (id: string): ApiResult => ({ status: 201, body: { ok: true, id, url: `${SITE}/news/${id}/`, note: '배포까지 보통 1~2분 걸려요' } });
 
 /** 실제로 올리기. id·publishedAt이 같으면 파일 내용도 같아서, 이어서 처리할 때 '내가 만든 파일인지' 내용으로 확인할 수 있음 */
-async function publishNow(env: Env, v: NewsInput, id: string, publishedAt: string): Promise<ApiResult> {
+async function publishNow(env: Env, v: NewsInput, id: string, publishedAt: string, images: FileChange[]): Promise<ApiResult> {
   const author = env.NEWS_AUTHOR ?? AI_AUTHOR;
   const text = toNewsFile(v, publishedAt, author);
   const mine = async () => (await readNewsFile(env, id))?.text === text;
@@ -54,6 +54,11 @@ async function publishNow(env: Env, v: NewsInput, id: string, publishedAt: strin
   const today = files.filter((f) => f.name.startsWith(`${date}-`)).length;
   if (today >= LIMITS.perDay) return fail(429, 'daily_limit', `오늘은 이미 ${today}개를 올렸어요 (하루 ${LIMITS.perDay}개까지)`);
 
+  // 본문 그림이 있으면 그림과 글을 커밋 하나로 (Git Data API). 위에서 같은 주소가 없는 걸 봤고 올리기는 줄 세워 하나씩이라 겹치지 않음
+  if (images.length) {
+    await commitFiles(env, `news: ${v.title} (${author})`, [...images, { path: `${NEWS_DIR}/${id}.md`, text }], committer(author));
+    return created(id);
+  }
   const put = await createNewsFile(env, id, text, v.title, author);
   if (put === 'created') return created(id);
   if (put === 'exists') return exists();
@@ -81,7 +86,7 @@ export class NewsGate extends DurableObject<Env> {
    * key: 토큰별로 나눈 멱등 키, fp: 글 지문, autoSlug: slug가 없을 때 쓸 주소 꼬리(키에서 만든 값이라 재시도해도 같음)
    * 이 함수 안에서 SELECT → INSERT 사이에는 await가 없음 (끼어들기 방지)
    */
-  async publish(key: string, fp: string, v: NewsInput, autoSlug: string): Promise<PublishResult> {
+  async publish(key: string, fp: string, v: NewsInput, autoSlug: string, images: FileChange[] = []): Promise<PublishResult> {
     const sql = this.ctx.storage.sql;
     const now = Date.now();
     sql.exec('DELETE FROM idem WHERE created < ?', now - KEEP_MS);
@@ -109,7 +114,7 @@ export class NewsGate extends DurableObject<Env> {
       );
     }
 
-    const run = this.queue.then(() => publishNow(this.env, v, id, publishedAt));
+    const run = this.queue.then(() => publishNow(this.env, v, id, publishedAt, images));
     this.queue = run.catch(() => undefined);
     let res: ApiResult;
     try {

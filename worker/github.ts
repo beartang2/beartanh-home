@@ -68,7 +68,7 @@ export async function readNewsFile(env: Env, id: string): Promise<{ sha: string;
   return { sha: f.sha, text: b64decode(f.content) };
 }
 
-const committer = (author: string) => ({ name: `${author} (AI)`, email: 'neko@beartanh.dev' });
+export const committer = (author: string) => ({ name: `${author} (AI)`, email: 'neko@beartanh.dev' });
 
 /**
  * 새 글 파일 만들기. sha 없이 PUT하면 GitHub은 이미 있는 파일을 덮어쓰지 않고 422를 줌 → 'exists'

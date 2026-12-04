@@ -41,6 +41,8 @@ export interface PostPayload {
   sources: NewsSource[];
   slug?: string;
   thumbnail: ThumbPayload;
+  /** 이번에 새로 넣은 본문 그림 (본문에 쓴 것만) — 규칙은 worker/images.ts */
+  images?: { path: string; data: string }[];
 }
 
 export class ApiError extends Error {
@@ -62,6 +64,8 @@ export interface WriteApi {
   create(p: PostPayload): Promise<{ id: string; url: string }>;
   update(id: string, sha: string, p: PostPayload): Promise<{ id: string; url: string }>;
   remove(id: string): Promise<void>;
+  /** 미리보기용 가짜 API만: 올린 그림 주소 → data: 주소 (진짜 API는 배포된 그림을 사이트 주소로 봄) */
+  uploadedImages?(): Record<string, string>;
 }
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {

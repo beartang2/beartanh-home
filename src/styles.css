@@ -565,9 +565,22 @@ html.menu-open body {
   color: var(--sub);
 }
 
-/* 글 페이지의 요약은 본문이 넓어진 만큼 같이 (30em이면 세 줄로 좁게 꺾였음) */
+/* 글 페이지의 요약은 본문과 같은 폭 (30em·46em이면 본문보다 일찍 꺾여 오른쪽이 비어 보였음, 2026-12-04) */
 .article .lead {
-  max-width: 46em;
+  max-width: none;
+  text-wrap: pretty;
+}
+
+/* 폰: 낱말 단위 줄바꿈(keep-all)이면 좁은 폭에서 줄 끝이 들쭉날쭉해 오른쪽이 비어 보임 (2026-12-04)
+   → 요약·본문 문단만 글자 단위로 끊고 양쪽 정렬 (책처럼 오른쪽 끝이 맞음). 제목·표·코드는 그대로 */
+@media (max-width: 640px) {
+  .article .lead,
+  .prose p,
+  .prose li {
+    word-break: normal;
+    text-align: justify;
+    text-wrap: wrap;
+  }
 }
 
 .cta {
@@ -1166,6 +1179,42 @@ html.menu-open body {
   font-size: 14px;
 }
 
+/* 다희 브라우저에서만 보이는 글쓰기·편집 버튼 (src/lib/owner.ts) — 화면이 붙은 뒤 살짝 나타남 */
+.article-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 20px;
+}
+
+.article-top .back {
+  margin: 0;
+}
+
+.owner-bar {
+  margin: 20px 0 0;
+}
+
+.owner-btn {
+  gap: 6px;
+  height: 34px;
+  animation: owner-in 0.25s ease-out both;
+}
+
+@keyframes owner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owner-btn {
+    animation: none;
+  }
+}
+
 .back a {
   color: var(--sub);
   text-decoration: none;
@@ -1213,6 +1262,14 @@ html.menu-open body {
 /* 글 */
 .article header {
   padding-bottom: 8px;
+}
+
+/* 글 제목: 뉴스 제목은 30~60자라 52px·balance면 '정식 / 출시는'처럼 좁게 세 줄로 꺾여 본문보다 좁아 보였음 (2026-12-04)
+   → 조금 작게, 본문 폭을 채우며(pretty: 마지막 줄에 한 낱말만 남지 않게) */
+.article h1 {
+  font-size: clamp(30px, 4.4vw, 44px);
+  line-height: 1.25;
+  text-wrap: pretty;
 }
 
 .article .post-meta {
@@ -1276,6 +1333,406 @@ html.menu-open body {
 .prose pre code {
   padding: 0;
   background: none;
+}
+
+/* ── 글 꾸미기 (2026-12-04) — 마크다운 규칙은 src/news/markdown.ts, 쓰는 법은 docs/write.md ──
+   색 토큰은 :root에 (글쓰기 도구 막대의 알림 상자 메뉴도 같은 색을 씀) */
+:root {
+  --code-bg: #f7f4ee; /* 크림 */
+  --code-head: #eee8de;
+  --code-ink: #26303c;
+  --code-dim: #5f6b78;
+  /* 코드 색: 하늘·크림 사이트 색에 맞춘 차분한 색 (크림 바탕에서 모두 4.5:1 이상) */
+  --tok-kw: #3a6b96;
+  --tok-str: #44713a;
+  --tok-num: #a3532c;
+  --tok-fn: #6a4f99;
+  --tok-type: #8a5a14;
+  --tok-attr: #2f5a80;
+  --tok-meta: #9a5b2e;
+  --tok-var: #a24a39;
+  --tok-com: #5f6b78;
+  --mark: rgba(240, 196, 80, 0.45);
+  --co-note: #34597c;
+  --co-note-bg: rgba(58, 107, 150, 0.1);
+  --co-tip: #3c7a4c;
+  --co-tip-bg: rgba(79, 154, 99, 0.13);
+  --co-imp: #6a4f99;
+  --co-imp-bg: rgba(122, 95, 170, 0.11);
+  --co-warn: #85601a;
+  --co-warn-bg: rgba(214, 162, 60, 0.18);
+  --co-caution: #8e3e30;
+  --co-caution-bg: rgba(196, 94, 74, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --code-bg: #171e27;
+    --code-head: #1e2833;
+    --code-ink: #d6dee7;
+    --code-dim: #8b99a7;
+    --tok-kw: #8fb8dc;
+    --tok-str: #a9cf8f;
+    --tok-num: #e3a679;
+    --tok-fn: #c9b3ee;
+    --tok-type: #e6c37f;
+    --tok-attr: #b3d0ea;
+    --tok-meta: #d9a577;
+    --tok-var: #f0a493;
+    --tok-com: #7d8b99;
+    --mark: rgba(214, 170, 70, 0.34);
+    --co-note: #b3d0ea;
+    --co-note-bg: rgba(143, 184, 220, 0.13);
+    --co-tip: #8fd0a0;
+    --co-tip-bg: rgba(110, 190, 130, 0.13);
+    --co-imp: #c9b3ee;
+    --co-imp-bg: rgba(180, 150, 230, 0.13);
+    --co-warn: #e8c98a;
+    --co-warn-bg: rgba(230, 180, 90, 0.13);
+    --co-caution: #f0a493;
+    --co-caution-bg: rgba(229, 120, 98, 0.14);
+  }
+}
+
+/* 코드 블록: 머리 줄(언어·복사) + 색 입힌 코드. 복사 버튼은 src/news/prose.ts */
+.prose .code {
+  margin: 1.4em 0;
+  border-radius: 14px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.prose .code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 6px 5px 16px;
+  background: var(--code-head);
+}
+
+.prose .code-lang {
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--code-dim);
+}
+
+.prose .code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--code-dim);
+  font: 500 12.5px/1 var(--sans);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.prose .code-copy:hover {
+  background: rgba(var(--fg), 0.07);
+  color: var(--ink);
+}
+
+.prose .code-copy .ico {
+  width: 14px;
+  height: 14px;
+}
+
+.prose .code-copy .ico-done,
+.prose .code-copy.is-done .ico-copy {
+  display: none;
+}
+
+.prose .code-copy.is-done {
+  color: var(--co-tip);
+}
+
+.prose .code-copy.is-done .ico-done {
+  display: inline;
+}
+
+.prose .code pre {
+  margin: 0;
+  padding: 14px 16px 16px;
+  border-radius: 0;
+  background: none;
+  color: var(--code-ink);
+  font-size: 14px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.prose .code pre code {
+  font-size: inherit;
+  white-space: pre;
+  word-break: normal;
+}
+
+.prose .code pre:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: -2px;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag,
+.hljs-section,
+.hljs-name {
+  color: var(--tok-kw);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute,
+.hljs-meta .hljs-string {
+  color: var(--tok-str);
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: var(--tok-num);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--tok-fn);
+}
+
+.hljs-type,
+.hljs-built_in,
+.hljs-title.class_,
+.hljs-title.class_.inherited__ {
+  color: var(--tok-type);
+}
+
+.hljs-attr,
+.hljs-property,
+.hljs-params,
+.hljs-tag {
+  color: var(--tok-attr);
+}
+
+.hljs-meta,
+.hljs-meta .hljs-keyword {
+  color: var(--tok-meta);
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-deletion,
+.hljs-char.escape_ {
+  color: var(--tok-var);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--tok-com);
+  font-style: italic;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+/* 구분선: 가운데 점 세 개 */
+.prose hr {
+  width: 60px;
+  height: 6px;
+  margin: 2.4em auto;
+  border: 0;
+  background: radial-gradient(circle, var(--muted-3) 2.2px, transparent 2.8px) center / 20px 6px repeat-x;
+}
+
+/* 알림 상자 > [!NOTE] … — 테두리 없이 면 색으로 */
+.prose .callout {
+  --c: var(--co-note);
+  --c-bg: var(--co-note-bg);
+  margin: 1.4em 0;
+  padding: 14px 18px 2px;
+  border-radius: 14px;
+  background: var(--c-bg);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.prose .callout--tip {
+  --c: var(--co-tip);
+  --c-bg: var(--co-tip-bg);
+}
+
+.prose .callout--important {
+  --c: var(--co-imp);
+  --c-bg: var(--co-imp-bg);
+}
+
+.prose .callout--warning {
+  --c: var(--co-warn);
+  --c-bg: var(--co-warn-bg);
+}
+
+.prose .callout--caution {
+  --c: var(--co-caution);
+  --c-bg: var(--co-caution-bg);
+}
+
+.prose .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  color: var(--c);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.prose .callout-title .ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.prose .callout > :not(.callout-title) {
+  margin-bottom: 12px;
+}
+
+.prose .callout a {
+  color: inherit;
+}
+
+/* 본문 그림 + 캡션 (직접 올린 그림만). 작은 그림은 늘리지 않음 */
+.prose .figure {
+  margin: 1.8em 0;
+}
+
+.prose .figure img,
+.prose .inline-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 12px;
+  background: rgba(var(--fg), 0.05);
+}
+
+.prose .inline-figure {
+  display: block;
+  margin: 0.8em 0;
+}
+
+.prose .figure figcaption {
+  margin-top: 10px;
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* 형광펜 ==강조== — 글자 아래쪽 절반만 칠함 */
+.prose mark {
+  padding: 0 2px;
+  background: linear-gradient(transparent 45%, var(--mark) 45%, var(--mark) 94%, transparent 94%);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 키 [[Ctrl]] */
+.prose kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0.05em 0.45em;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgba(var(--fg), 0.14),
+    0 1.5px 0 rgba(var(--fg), 0.2);
+  color: var(--ink);
+  font: 500 0.8em/1.5 var(--mono);
+  text-align: center;
+  vertical-align: 0.1em;
+  white-space: nowrap;
+}
+
+.prose .kbd-combo {
+  white-space: nowrap;
+}
+
+.prose .kbd-combo > span {
+  margin: 0 0.2em;
+  color: var(--sub);
+  font-size: 0.85em;
+}
+
+/* 각주 [^1] */
+.prose .footnote-ref {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+.prose .footnote-ref a {
+  padding: 0 0.15em;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.prose .footnotes {
+  margin-top: 2.4em;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.prose .footnotes-title {
+  margin: 0 0 6px;
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.prose .footnotes-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.prose .footnotes-list p {
+  margin: 0 0 6px;
+}
+
+.prose .footnote-backref {
+  margin-left: 2px;
+  text-decoration: none;
+}
+
+.prose .footnote-ref a,
+.prose .footnote-item {
+  scroll-margin-top: 104px; /* 떠 있는 상단 바 아래로 */
+}
+
+.prose .footnote-item:target > p {
+  border-radius: 6px;
+  background: rgba(var(--sky-rgb), 0.12);
 }
 
 /* 본문 표 — 네코 앱 표와 같은 모양 (2026-11-30). 마크다운이 <div class="table-wrap"><table>…<div class="cell">로 그림 (src/news/markdown.ts)
@@ -2693,6 +3150,171 @@ textarea.wi {
   field-sizing: content;
   font-size: 16px;
   line-height: 1.8;
+}
+
+/* 본문 도구 막대 (src/write/Toolbar.tsx) — 긴 글을 쓰는 동안에도 닿게 상단 바 바로 아래에 붙어 있음 */
+.md-editor {
+  position: relative;
+}
+
+.md-toolbar {
+  position: sticky;
+  top: 78px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 8px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--popover-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 0 0 1px rgba(var(--fg), 0.05),
+    0 6px 18px rgba(var(--shadow), 0.07);
+}
+
+.tb-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.tb-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+
+.tb-btn:hover {
+  background: rgba(var(--fg), 0.07);
+  color: var(--ink);
+}
+
+.tb-btn:active {
+  transform: scale(0.92);
+}
+
+.tb-btn.is-open {
+  background: rgba(var(--sky-rgb), 0.14);
+  color: var(--sky-deep);
+}
+
+.tb-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tb-ico {
+  width: 18px;
+  height: 18px;
+}
+
+.tb-menu-wrap {
+  position: relative;
+}
+
+.tb-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  display: grid;
+  min-width: 190px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--popover-bg);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 0 0 1px rgba(var(--fg), 0.06),
+    0 14px 34px rgba(var(--shadow), 0.16);
+  transform-origin: top left;
+  animation: tb-pop 0.14s ease-out;
+}
+
+@keyframes tb-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+.tb-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tb-menu-item:hover,
+.tb-menu-item:focus-visible {
+  background: rgba(var(--fg), 0.06);
+  outline: none;
+}
+
+.tb-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.tb-menu-kind {
+  margin-left: auto;
+  color: var(--sub);
+  font-size: 11px;
+}
+
+.tb-menu-item--note { --c: var(--co-note); }
+.tb-menu-item--tip { --c: var(--co-tip); }
+.tb-menu-item--important { --c: var(--co-imp); }
+.tb-menu-item--warning { --c: var(--co-warn); }
+.tb-menu-item--caution { --c: var(--co-caution); }
+
+.md-busy {
+  margin: 6px 0 0;
+  color: var(--sky);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .md-toolbar {
+    gap: 2px 8px;
+  }
+
+  .tb-btn {
+    width: 31px;
+    height: 31px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-menu {
+    animation: none;
+  }
 }
 
 .wf-chips {

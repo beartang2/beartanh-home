@@ -21,11 +21,13 @@ import { fail, SITE, type ApiResult, type Env } from './env';
 import { authorOf, deleteNewsFile, GitHubError, listNewsFiles, readNewsFile } from './github';
 import { fingerprint, parseIdempotencyKey, sha256Hex } from './idempotency';
 import { verifyAccess } from './access';
+import { bodyImageChanges } from './images';
 import { admin } from './admin';
 
 export { NewsGate } from './gate';
 
-const MAX_BODY_BYTES = 64 * 1024;
+/** 글만이면 64KB면 충분하지만, 본문 그림(12장 × 1.5MB, base64)을 같이 받으려고 32MB (2026-12-04) */
+const MAX_BODY_BYTES = 32 * 1024 * 1024;
 
 /** 예외 → 응답. GitHub 401·403은 토큰 설정 문제라 따로 알려 줌 */
 const failure = (e: unknown): ApiResult =>
@@ -50,7 +52,7 @@ async function authorized(req: Request, env: Env): Promise<boolean> {
 /** 본문 읽기: 크기는 글자 수가 아니라 바이트로 (한글은 한 글자 3바이트) */
 async function readJson(req: Request): Promise<{ ok: true; value: unknown } | { ok: false; res: ApiResult }> {
   const declared = Number(req.headers.get('content-length') ?? '0');
-  const tooBig = fail(413, 'too_large', `요청이 너무 커요 (${MAX_BODY_BYTES / 1024}KB 이하)`);
+  const tooBig = fail(413, 'too_large', `요청이 너무 커요 (${MAX_BODY_BYTES / 1024 / 1024}MB 이하)`);
   if (declared > MAX_BODY_BYTES) return { ok: false, res: tooBig };
   const buf = await req.arrayBuffer();
   if (buf.byteLength > MAX_BODY_BYTES) return { ok: false, res: tooBig };
@@ -77,6 +79,9 @@ async function publish(req: Request, env: Env, dry: boolean): Promise<Response> 
   const check = validateNews(body.value);
   if (!check.ok) return respond(fail(422, 'invalid', ...check.errors));
   const v = check.value;
+  // 본문 그림 (worker/images.ts): 이름·형식·크기 확인 → 시험(dry)에서도 같이 확인해 틀린 이름이면 맞는 이름을 알려 줌
+  const pics = await bodyImageChanges(env, v.body, (body.value as { images?: unknown } | null)?.images);
+  if (!pics.ok) return respond(pics.res);
 
   // 주소 꼬리가 없으면 키에서 만듦 → 같은 키로 재시도하면 같은 주소 (키가 없는 시험은 시각으로)
   const autoSlug = k.ok ? `n${(await sha256Hex(k.key)).slice(0, 10)}` : `n${Date.now().toString(36)}`;
@@ -90,13 +95,13 @@ async function publish(req: Request, env: Env, dry: boolean): Promise<Response> 
     const today = files.filter((f) => f.name.startsWith(`${date}-`)).length;
     if (today >= LIMITS.perDay) return respond(fail(429, 'daily_limit', `오늘은 이미 ${today}개를 올렸어요 (하루 ${LIMITS.perDay}개까지)`));
     const file = toNewsFile(v, new Date(now).toISOString(), env.NEWS_AUTHOR ?? AI_AUTHOR);
-    return respond({ status: 200, body: { ok: true, dry: true, id, url: `${SITE}/news/${id}/`, file } });
+    return respond({ status: 200, body: { ok: true, dry: true, id, url: `${SITE}/news/${id}/`, file, images: pics.changes.map((c) => c.path.replace(/^public/, '')) } });
   }
 
   // 3) 키는 토큰별로 나눠 보관 (토큰을 바꾸면 예전 키와 섞이지 않게)
   const scope = (await sha256Hex(env.NEKO_TOKEN)).slice(0, 16);
   const gate = env.NEWS_GATE.getByName('neko');
-  const res = await gate.publish(`${scope}:${k.ok ? k.key : ''}`, await fingerprint(v), v, autoSlug);
+  const res = await gate.publish(`${scope}:${k.ok ? k.key : ''}`, await fingerprint(v), v, autoSlug, pics.changes);
   return new Response(res.json, {
     status: res.status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...(res.replayed ? { 'idempotent-replayed': 'true' } : {}) }

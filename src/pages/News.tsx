@@ -10,6 +10,9 @@ import { AI_AUTHOR, asset } from '../data/site';
 import { newsDateLabel, type NewsArticle, type NewsMeta } from '../news/types';
 import { countBy, ListTools, NoMatch, type FilterGroup } from '../components/ListTools';
 import { matches, pass, useListQuery } from '../lib/listQuery';
+import { useOwner, writeHref } from '../lib/owner';
+import { onProseClick } from '../news/prose';
+import { Icon } from '../components/Chrome';
 
 /** 종류: 다희 글은 Devlog, 유르미(AI 네코) 글은 News */
 const kindOf = (n: NewsMeta) => (n.author === AI_AUTHOR ? 'news' : 'devlog');
@@ -28,11 +31,19 @@ export function NewsPage() {
     },
     { key: 'tag', label: '태그', options: countBy(newsIndex, (n) => n.tags).map(([v, c]) => ({ value: v, label: v, count: c })) }
   ];
+  const owner = useOwner();
   return (
     <main className="wrap page">
       <header className="page-head">
         <h1>Devlog &amp; News</h1>
         <p className="lead">만들면서 배운 것을 적는 개발기와, AI 네코 유르미가 고른 게임·IT 소식입니다.</p>
+        {owner && (
+          <p className="owner-bar">
+            <a className="btn btn--primary btn--sm owner-btn" href={writeHref()}>
+              <Icon.squarePen /> 새 글 쓰기
+            </a>
+          </p>
+        )}
       </header>
       {newsIndex.length ? (
         <>
@@ -70,9 +81,7 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
   const older = i >= 0 ? newsIndex[i + 1] : undefined;
   return (
     <main className="wrap page page--narrow">
-      <p className="back">
-        <a href="/news/">← Devlog &amp; News</a>
-      </p>
+      <ArticleTop id={article.id} />
       <article className="article">
         <header>
           <p className="post-meta">
@@ -94,7 +103,7 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
           <p className="lead">{article.summary}</p>
         </header>
         {article.thumbnail && <img className="article-cover" src={asset(article.thumbnail)} alt="" width={1200} height={630} decoding="async" />}
-        <div className="prose" dangerouslySetInnerHTML={{ __html: article.html }} />
+        <div className="prose" onClick={onProseClick} dangerouslySetInnerHTML={{ __html: article.html }} />
         {article.sources.length > 0 && (
           <section className="sources" aria-labelledby="sources">
             <h2 id="sources">출처</h2>
@@ -135,5 +144,22 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
         </nav>
       )}
     </main>
+  );
+}
+
+/** 글 맨 위: 목록으로 + (다희 브라우저에서만) 편집 */
+function ArticleTop({ id }: { id: string }) {
+  const owner = useOwner();
+  return (
+    <div className="article-top">
+      <p className="back">
+        <a href="/news/">← Devlog &amp; News</a>
+      </p>
+      {owner && (
+        <a className="btn glass btn--sm owner-btn" href={writeHref(id)}>
+          <Icon.pencil /> 편집
+        </a>
+      )}
+    </div>
   );
 }

@@ -12,7 +12,7 @@ export interface NewsSource {
 export interface NewsInput {
   title: string;
   summary: string;
-  /** 마크다운. 제목(#)은 화면에서 한 단계 낮춰 보여 줌, HTML 태그·이미지는 쓰지 않음 */
+  /** 마크다운. 제목(#)은 화면에서 한 단계 낮춰 보여 줌. HTML 태그는 안 됨, 그림은 직접 올린 것만(/news-images/img-…, LIMITS.bodyImage) */
   body: string;
   tags: string[];
   sources: NewsSource[];
@@ -41,8 +41,23 @@ export const LIMITS = {
   /** 하루(한국 시간)에 올릴 수 있는 글 수 */
   perDay: 3,
   /** 썸네일: 저장소 public/news-images/에 있는 그림 (글쓰기 페이지가 1200×630으로 줄여 올림) */
-  thumbnail: /^\/news-images\/[a-z0-9-]{1,100}\.(?:webp|png|jpg)$/
+  thumbnail: /^\/news-images\/[a-z0-9-]{1,100}\.(?:webp|png|jpg)$/,
+  /**
+   * 본문 그림 (2026-12-04): 직접 올린 그림만. 이름 = 'img-' + 파일 내용 SHA-256 앞 16자 (+ 선택: -<가로>x<세로>) + 확장자
+   * → 같은 그림은 같은 이름, 그림이 바뀌면 이름도 바뀜. 가로×세로가 있으면 화면이 그림 자리를 미리 잡아 둠
+   */
+  bodyImage: /^\/news-images\/img-[0-9a-f]{16}(?:-\d{1,5}x\d{1,5})?\.(?:webp|png|jpg)$/,
+  /** 글 하나에 넣을 수 있는 본문 그림 수 */
+  bodyImages: 12
 } as const;
+
+/** 코드(``` 블록·`인라인`)를 뺀 본문 — 코드 안의 <태그>나 ![](…) 예시는 검사에서 빼려고 */
+export const withoutCode = (body: string) =>
+  body.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm, '').replace(/`[^`\n]+`/g, '');
+
+/** 본문의 그림 주소들 (![설명](주소)) */
+export const bodyImageRefs = (body: string): string[] =>
+  [...withoutCode(body).matchAll(/!\[(?:[^\]\\]|\\.)*\]\(\s*<?([^)\s>]+)/g)].map((m) => m[1]!);
 
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const len = (s: string) => [...s].length;
@@ -118,9 +133,12 @@ export function validateNews(
     else thumbnail = o.thumbnail;
   }
 
-  // HTML 태그는 화면에서 글자로 보이므로 미리 막음 (스크립트 등). 마크다운만
-  if (/<\s*\/?\s*[a-z][^>]*>/i.test(body)) errors.push('body: HTML 태그 대신 마크다운으로 써 주십시오');
-  if (/!\[[^\]]*\]\(/.test(body)) errors.push('body: 본문에는 이미지를 넣지 않습니다. 링크로 걸어 주십시오');
+  // HTML 태그는 화면에서 글자로 보이므로 미리 막음 (스크립트 등). 마크다운만 — 코드 블록·인라인 코드 안은 괜찮음
+  if (/<\s*\/?\s*[a-z][^>]*>/i.test(withoutCode(body))) errors.push('body: HTML 태그 대신 마크다운으로 써 주십시오 (코드라면 ` 나 ``` 로 감싸 주십시오)');
+  const imgs = bodyImageRefs(body);
+  for (const src of imgs)
+    if (!LIMITS.bodyImage.test(src)) errors.push(`body: 본문 그림은 직접 올린 그림만 넣을 수 있습니다 (/news-images/img-…): ${src.slice(0, 80)}`);
+  if (imgs.length > LIMITS.bodyImages) errors.push(`body: 본문 그림은 ${LIMITS.bodyImages}개까지입니다 (지금 ${imgs.length}개)`);
 
   if (errors.length) return { ok: false, errors };
   return { ok: true, value: { title, summary, body, tags, sources, slug, ...(thumbnail ? { thumbnail } : {}) } };

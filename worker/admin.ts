@@ -8,24 +8,26 @@
  * PUT    /api/admin/posts/<id>    고치기 (sha가 다르면 409: 그사이 다른 곳에서 바뀜)
  * DELETE /api/admin/posts/<id>    내리기 (썸네일도 같이 지움)
  *
- * 글과 썸네일은 커밋 하나로 올리고 지움 (Git Data API) → 배포도 한 번
+ * 글과 썸네일·본문 그림은 커밋 하나로 올리고 지움 (Git Data API) → 배포도 한 번
  * 썸네일: 화면에서 1200×630으로 줄여 보냄(WebP, 안 되면 JPEG) → 여기서 파일 머리로 형식 확인, 1.5MB 이하
  *   저장 위치 public/news-images/<글 id>-<내용 해시 8자>.<확장자> → 주소 /news-images/… (바뀌면 이름도 바뀌어 캐시 걱정 없음)
+ * 본문 그림(2026-12-04): images: [{ path, data }] — 규칙은 worker/images.ts. 본문에서 빠진 그림은 지우지 않음
  */
 import { AI_AUTHOR, kstDate, LIMITS, newsId, OWNER_AUTHOR, toNewsFile, validateNews, type NewsInput } from '../src/news/schema';
 import { fail, SITE, type ApiResult, type Env } from './env';
 import { commitFiles, fileExists, listNewsFiles, NEWS_DIR, readNewsFile, type FileChange } from './github';
 import { parseNewsFile } from './frontmatter';
 import { sha256Hex } from './idempotency';
+import { bodyImageChanges, decodeImage } from './images';
 
-const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
-const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
+/** 썸네일 1장 + 본문 그림 12장(각 1.5MB, base64로 4/3배)이 들어가게 (2026-12-04, 4MB → 32MB) */
+const MAX_REQUEST_BYTES = 32 * 1024 * 1024;
 const ID_RE = /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/;
 
 const ok = (body: Record<string, unknown>, status = 200): ApiResult => ({ status, body: { ok: true, ...body } });
 
 async function readBody(req: Request): Promise<{ ok: true; value: Record<string, unknown> } | { ok: false; res: ApiResult }> {
-  const tooBig = fail(413, 'too_large', '요청이 너무 큽니다 (4MB 이하)');
+  const tooBig = fail(413, 'too_large', `요청이 너무 큽니다 (${MAX_REQUEST_BYTES / 1024 / 1024}MB 이하)`);
   if (Number(req.headers.get('content-length') ?? '0') > MAX_REQUEST_BYTES) return { ok: false, res: tooBig };
   const buf = await req.arrayBuffer();
   if (buf.byteLength > MAX_REQUEST_BYTES) return { ok: false, res: tooBig };
@@ -40,23 +42,11 @@ async function readBody(req: Request): Promise<{ ok: true; value: Record<string,
 
 /** 썸네일 그림: base64 → 형식 확인(파일 머리) → 저장소 경로와 주소 */
 async function imageFrom(data: unknown, id: string): Promise<{ ok: true; path: string; url: string; base64: string } | { ok: false; res: ApiResult }> {
-  const bad = (why: string) => ({ ok: false as const, res: fail(422, 'bad_image', why) });
-  if (typeof data !== 'string' || !data) return bad('썸네일 데이터가 없습니다');
-  const base64 = data.replace(/^data:[^,]*,/, '');
-  let bytes: Uint8Array;
-  try {
-    bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-  } catch {
-    return bad('썸네일이 base64가 아닙니다');
-  }
-  if (bytes.length > MAX_IMAGE_BYTES) return bad('썸네일이 너무 큽니다 (1.5MB 이하)');
-  const head = (n: number, from = 0) => String.fromCharCode(...bytes.subarray(from, from + n));
-  const ext =
-    head(4) === 'RIFF' && head(4, 8) === 'WEBP' ? 'webp' : bytes[0] === 0x89 && head(3, 1) === 'PNG' ? 'png' : bytes[0] === 0xff && bytes[1] === 0xd8 ? 'jpg' : null;
-  if (!ext) return bad('WebP·PNG·JPEG 그림만 올릴 수 있습니다');
-  const hash = (await sha256Hex(base64)).slice(0, 8);
-  const url = `/news-images/${id}-${hash}.${ext}`;
-  return { ok: true, path: `public${url}`, url, base64 };
+  const img = decodeImage(data, '썸네일');
+  if (!img.ok) return { ok: false, res: fail(422, 'bad_image', img.why) };
+  const hash = (await sha256Hex(img.base64)).slice(0, 8);
+  const url = `/news-images/${id}-${hash}.${img.ext}`;
+  return { ok: true, path: `public${url}`, url, base64: img.base64 };
 }
 
 const postFile = (id: string) => `${NEWS_DIR}/${id}.md`;
@@ -119,14 +109,16 @@ type ThumbIn = string | { data?: unknown } | null | undefined;
 async function createPost(req: Request, env: Env, who: string): Promise<ApiResult> {
   const b = await readBody(req);
   if (!b.ok) return b.res;
-  const { thumbnail, ...fields } = b.value;
+  const { thumbnail, images, ...fields } = b.value;
   const check = validateNews(fields, { requireSources: false });
   if (!check.ok) return fail(422, 'invalid', ...check.errors);
   const now = Date.now();
   const id = newsId(kstDate(now), check.value.slug ?? `p${now.toString(36)}`);
   if (await readNewsFile(env, id)) return fail(409, 'duplicate', `이미 있는 주소입니다: ${id}`);
+  const pics = await bodyImageChanges(env, check.value.body, images);
+  if (!pics.ok) return pics.res;
 
-  const changes: FileChange[] = [];
+  const changes: FileChange[] = [...pics.changes];
   const v: NewsInput = { ...check.value };
   if (thumbnail && typeof thumbnail === 'object') {
     const img = await imageFrom((thumbnail as { data?: unknown }).data, id);
@@ -142,7 +134,7 @@ async function createPost(req: Request, env: Env, who: string): Promise<ApiResul
 async function updatePost(id: string, req: Request, env: Env, who: string): Promise<ApiResult> {
   const b = await readBody(req);
   if (!b.ok) return b.res;
-  const { thumbnail, sha, ...fields } = b.value as Record<string, unknown> & { thumbnail?: ThumbIn };
+  const { thumbnail, sha, images, ...fields } = b.value as Record<string, unknown> & { thumbnail?: ThumbIn };
   const file = await readNewsFile(env, id);
   if (!file) return fail(404, 'not_found', '없는 글입니다');
   if (sha !== file.sha) return fail(409, 'changed', '그사이 다른 곳에서 이 글이 바뀌었습니다. 목록에서 다시 열어 주십시오');
@@ -157,8 +149,10 @@ async function updatePost(id: string, req: Request, env: Env, who: string): Prom
   if (!check.ok) return fail(422, 'invalid', ...check.errors);
   const v: NewsInput = { ...check.value };
   delete v.slug;
+  const pics = await bodyImageChanges(env, v.body, images);
+  if (!pics.ok) return pics.res;
 
-  const changes: FileChange[] = [];
+  const changes: FileChange[] = [...pics.changes];
   const dropOld = async () => {
     const path = oldThumb && imageFile(oldThumb);
     if (path && (await fileExists(env, path))) changes.push({ path, delete: true });

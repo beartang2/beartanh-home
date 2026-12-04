@@ -15,8 +15,14 @@ import { newsDateLabel } from '../news/types';
 import { ApiError, realApi, type Post, type PostPayload, type PostSummary, type WriteApi } from '../write/api';
 import { fakeApi } from '../write/fake';
 import { makeThumbnail } from '../write/image';
+import { makeBodyImage } from '../write/bodyImage';
+import { applyEdits, handleShortcut, Toolbar } from '../write/Toolbar';
+import { image as imageEdit } from '../write/mdEdit';
+import { onProseClick } from '../news/prose';
+import type { RenderEnv } from '../news/markdown';
 import { countBy, ListTools, NoMatch, type FilterGroup } from '../components/ListTools';
 import { matches, pass, useListQuery } from '../lib/listQuery';
+import { clearWriteRequest, markOwner, writeRequest } from '../lib/owner';
 
 const api: WriteApi = import.meta.env.MODE === 'preview' ? fakeApi : realApi;
 
@@ -32,7 +38,11 @@ interface Form {
 interface Draft extends Form {
   thumb: Thumb;
   savedAt: number;
+  /** 아직 안 올린 본문 그림 (주소 → data: 주소). 저장 공간이 모자라면 빼고 저장 */
+  images?: Record<string, string>;
 }
+/** 아직 안 올린 본문 그림 */
+type Pending = Record<string, { dataUrl: string; base64: string }>;
 
 const imgSrc = (url: string) => (url.startsWith('data:') ? url : asset(url));
 const draftKey = (id: string | null) => `beartanh-write:${id ?? 'new'}`;
@@ -46,8 +56,14 @@ const readDraft = (id: string | null): Draft | null => {
 };
 const writeDraft = (id: string | null, d: Draft | null) => {
   try {
-    if (d) localStorage.setItem(draftKey(id), JSON.stringify(d));
-    else localStorage.removeItem(draftKey(id));
+    if (!d) return localStorage.removeItem(draftKey(id));
+    try {
+      localStorage.setItem(draftKey(id), JSON.stringify(d));
+    } catch {
+      // 그림까지 넣으면 저장 공간(보통 5MB)을 넘을 수 있음 → 글만이라도
+      const { images: _i, ...rest } = d;
+      localStorage.setItem(draftKey(id), JSON.stringify(rest));
+    }
   } catch {
     /* 저장 공간이 없거나 막혀 있으면 임시 저장만 못 함 */
   }
@@ -65,14 +81,32 @@ export default function WritePage() {
   const [email, setEmail] = useState<string | null>(null);
   const [posts, setPosts] = useState<PostSummary[] | null>(null);
   const [notice, setNotice] = useState<{ text: string; url?: string; bad?: boolean } | null>(null);
+  /** 글 목록·글 페이지의 버튼으로 들어온 요청(?edit=<id>·?new=1)은 처음 한 번만 */
+  const asked = useRef(false);
 
   const load = useCallback(async () => {
     try {
       const [me, list] = await Promise.all([api.me(), api.list()]);
       setEmail(me);
       setPosts(list);
+      markOwner(true); // 이 브라우저의 글 목록·글 페이지에 글쓰기·편집 버튼이 보이게 (src/lib/owner.ts)
+      const req = asked.current ? null : writeRequest();
+      asked.current = true;
+      if (req) {
+        clearWriteRequest();
+        if ('edit' in req) {
+          try {
+            setPhase({ kind: 'edit', post: await api.get(req.edit) });
+          } catch (e) {
+            setNotice({ text: e instanceof ApiError ? e.errors.join(' ') : '글을 열지 못했습니다', bad: true });
+            setPhase({ kind: 'list' });
+          }
+        } else setPhase({ kind: 'edit', post: null });
+        return;
+      }
       setPhase((p) => (p.kind === 'edit' ? p : { kind: 'list' }));
     } catch (e) {
+      if (e instanceof ApiError && e.status === 403) markOwner(false); // 다른 계정 → 버튼도 숨김
       setPhase({ kind: 'error', err: e instanceof ApiError ? e : new ApiError(0, 'unknown', ['알 수 없는 오류가 났습니다']) });
     }
   }, []);
@@ -322,9 +356,14 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<'write' | 'preview'>('write');
-  const [render, setRender] = useState<((md: string) => string) | null>(null);
+  const [render, setRender] = useState<((md: string, env?: RenderEnv) => string) | null>(null);
   const [thumbBusy, setThumbBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // 본문 그림 (2026-12-04): 넣은 그림은 올리기 전까지 여기(data: 주소)에 두고 미리보기에 씀
+  const [pending, setPending] = useState<Pending>({});
+  const [imgBusy, setImgBusy] = useState(false);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const bodyFileRef = useRef<HTMLInputElement>(null);
 
   // 마크다운 변환기는 이 페이지에서만 필요해서 따로 받음 (다른 페이지 번들을 키우지 않게)
   useEffect(() => {
@@ -346,11 +385,13 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
     if (!dirty) return;
     const t = setTimeout(() => {
       const at = Date.now();
-      writeDraft(id, { ...form, thumb, savedAt: at });
+      // 본문에 아직 남아 있는 그림만 같이 저장
+      const images = Object.fromEntries(Object.entries(pending).filter(([p]) => form.body.includes(p)).map(([p, v]) => [p, v.dataUrl]));
+      writeDraft(id, { ...form, thumb, savedAt: at, ...(Object.keys(images).length ? { images } : {}) });
       setSavedAt(at);
     }, 600);
     return () => clearTimeout(t);
-  }, [form, thumb, dirty, id]);
+  }, [form, thumb, pending, dirty, id]);
 
   // 저장 안 한 내용이 있으면 페이지를 떠나기 전에 브라우저가 물어봄
   useEffect(() => {
@@ -383,6 +424,26 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
     e.preventDefault();
     void pickImage(e.dataTransfer.files[0]);
   };
+
+  // 본문 그림: 줄이고 이름(내용 해시)을 붙여 커서 자리에 ![그림 설명](주소)를 넣고 설명 자리를 선택
+  const addBodyImages = async (files: Blob[]) => {
+    const ta = bodyRef.current;
+    if (!ta || !files.length) return;
+    setImgBusy(true);
+    setErrors([]);
+    try {
+      for (const f of files) {
+        const img = await makeBodyImage(f);
+        setPending((p) => ({ ...p, [img.path]: { dataUrl: img.dataUrl, base64: img.base64 } }));
+        applyEdits(ta, [imageEdit({ value: ta.value, start: ta.selectionStart, end: ta.selectionEnd }, img.path)], (v) => set('body', v));
+      }
+    } catch (e) {
+      setErrors([e instanceof Error ? e.message : '그림을 넣지 못했습니다']);
+    } finally {
+      setImgBusy(false);
+    }
+  };
+  const imageFiles = (list: FileList | null | undefined) => [...(list ?? [])].filter((f) => f.type.startsWith('image/'));
   // 글자 칸 밖에서 붙여 넣은 그림은 썸네일로 (스크린샷을 바로 붙이기 쉽게)
   const onPaste = (e: ClipboardEvent) => {
     const t = e.target as HTMLElement;
@@ -395,6 +456,9 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
   };
 
   const payload = (): PostPayload => ({
+    images: Object.entries(pending)
+      .filter(([path]) => form.body.includes(path))
+      .map(([path, v]) => ({ path, data: v.base64 })),
     title: form.title,
     summary: form.summary,
     body: form.body,
@@ -406,7 +470,7 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
 
   const submit = async () => {
     const p = payload();
-    const check = validateNews({ ...p, thumbnail: undefined }, { requireSources: author === AI_AUTHOR });
+    const check = validateNews({ ...p, thumbnail: undefined, images: undefined }, { requireSources: author === AI_AUTHOR });
     if (!check.ok) return setErrors(check.errors);
     setSaving(true);
     setErrors([]);
@@ -424,9 +488,10 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
 
   const restore = () => {
     if (!draft) return;
-    const { thumb: t, savedAt: _s, ...f } = draft;
+    const { thumb: t, savedAt: _s, images, ...f } = draft;
     setForm(f);
     setThumb(t);
+    if (images) setPending(Object.fromEntries(Object.entries(images).map(([p, dataUrl]) => [p, { dataUrl, base64: dataUrl.slice(dataUrl.indexOf(',') + 1) }])));
     setDraft(null);
     setDirty(true);
   };
@@ -438,7 +503,11 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
   const tags = splitTags(form.tags);
   const today = kstDate();
   const thumbUrl = thumb.kind === 'keep' ? imgSrc(thumb.url) : thumb.kind === 'new' ? thumb.dataUrl : null;
-  const html = render ? render(form.body) : '';
+  const pendingUrls = useMemo(
+    () => ({ ...(api.uploadedImages?.() ?? {}), ...Object.fromEntries(Object.entries(pending).map(([p, v]) => [p, v.dataUrl])) }),
+    [pending]
+  );
+  const html = render ? render(form.body, { imageBase: import.meta.env.BASE_URL, pendingImages: pendingUrls }) : '';
   const sources = form.sources.filter((s) => s.title.trim() && s.url.trim());
   const needSources = author === AI_AUTHOR;
 
@@ -554,8 +623,61 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
               }}
             />
           </Field>
-          <Field label="본문" count={[[...form.body.trim()].length, LIMITS.body[1]]} hint="마크다운으로 씁니다. 소제목은 ##, 링크는 [글자](https://…). 본문에는 그림을 넣지 않습니다.">
-            <textarea className="wi wi--body" value={form.body} onChange={(e) => set('body', e.target.value)} spellCheck={false} />
+          <Field
+            label="본문"
+            count={[[...form.body.trim()].length, LIMITS.body[1]]}
+            hint={
+              <>
+                마크다운으로 씁니다. 위 버튼이나 단축키(굵게 B·기울임 I·링크 K·코드 E)로 꾸밀 수 있습니다. 그림은 붙여 넣거나 끌어다 놓아도 들어가고, 그림 설명이 캡션이 됩니다. 쓰는 법은{' '}
+                <a href="https://github.com/beartang2/beartanh-home/blob/main/docs/write.md" target="_blank" rel="noopener noreferrer">
+                  글쓰기 안내
+                </a>
+                에 있습니다.
+              </>
+            }
+          >
+            <div className={imgBusy ? 'md-editor is-busy' : 'md-editor'}>
+              <Toolbar target={bodyRef} onChange={(v) => set('body', v)} onPickImage={() => bodyFileRef.current?.click()} busy={imgBusy} />
+              <textarea
+                ref={bodyRef}
+                className="wi wi--body"
+                value={form.body}
+                onChange={(e) => set('body', e.target.value)}
+                onKeyDown={(e) => void handleShortcut(e, (v) => set('body', v))}
+                onPaste={(e) => {
+                  const files = imageFiles(e.clipboardData.files);
+                  if (!files.length) return;
+                  e.preventDefault();
+                  void addBodyImages(files);
+                }}
+                onDragOver={(e) => {
+                  if ([...e.dataTransfer.items].some((it) => it.kind === 'file')) e.preventDefault();
+                }}
+                onDrop={(e) => {
+                  const files = imageFiles(e.dataTransfer.files);
+                  if (!files.length) return;
+                  e.preventDefault();
+                  // 놓은 자리에 넣으려고 커서를 먼저 옮김 (지원하는 브라우저만)
+                  const ta = e.currentTarget;
+                  const pos = (document as Document & { caretPositionFromPoint?: (x: number, y: number) => { offset: number } | null }).caretPositionFromPoint?.(e.clientX, e.clientY);
+                  if (pos && pos.offset >= 0) ta.setSelectionRange(pos.offset, pos.offset);
+                  void addBodyImages(files);
+                }}
+                spellCheck={false}
+              />
+              {imgBusy && <p className="md-busy" role="status">그림을 줄이는 중입니다…</p>}
+              <input
+                ref={bodyFileRef}
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={(e) => {
+                  void addBodyImages(imageFiles(e.target.files));
+                  e.target.value = '';
+                }}
+              />
+            </div>
           </Field>
           <Field label={needSources ? '출처' : '출처 (선택)'} hint={needSources ? '유르미 글은 출처가 1개 이상 있어야 합니다.' : 'https 주소만 넣을 수 있습니다.'}>
             <div className="src-rows">
@@ -617,7 +739,11 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
               {form.summary.trim() && <p className="lead">{form.summary}</p>}
             </header>
             {thumbUrl && <img className="article-cover" src={thumbUrl} alt="" />}
-            {form.body.trim() ? <div className="prose" dangerouslySetInnerHTML={{ __html: html }} /> : <p className="write-state">본문을 쓰면 여기에 글 모양으로 보입니다.</p>}
+            {form.body.trim() ? (
+              <div className="prose" onClick={onProseClick} dangerouslySetInnerHTML={{ __html: html }} />
+            ) : (
+              <p className="write-state">본문을 쓰면 여기에 글 모양으로 보입니다.</p>
+            )}
             {sources.length > 0 && (
               <section className="sources">
                 <h2>출처</h2>

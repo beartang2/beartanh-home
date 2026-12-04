@@ -24,6 +24,7 @@
     "vite.config.ts",
     "src/news/load.ts",
     "src/news/markdown.ts",
+    "src/news/markdown-it-mark.d.ts",
     "src/news/schema.ts",
     "src/news/types.ts"
   ]

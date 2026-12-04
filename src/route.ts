@@ -16,7 +16,7 @@ export type Route =
   | { kind: 'notfound' };
 
 export function parseRoute(path: string): Route {
-  const p = path.replace(/\/index\.html$/, '/');
+  const p = path.replace(/[?#].*$/, '').replace(/\/index\.html$/, '/'); // ?edit=… 같은 덧붙임은 페이지 구분에 안 씀
   if (/^\/projects\/?$/.test(p)) return { kind: 'projects' };
   const pr = /^\/projects\/([a-z0-9-]+)\/?$/.exec(p);
   if (pr) return { kind: 'project', slug: pr[1]! };
