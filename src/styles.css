@@ -1783,13 +1783,17 @@ html.menu-open body {
   background: rgba(var(--sky-rgb), 0.12);
 }
 
-/* 본문 표 — 네코 앱 표와 같은 모양 (2026-11-30). 마크다운이 <div class="table-wrap"><table>…<div class="cell">로 그림 (src/news/markdown.ts)
-   세로선 없이 가로줄만, 머리 칸은 작고 진하게 흐린 색으로 한 줄, 칸 폭 8~20자(낱말 단위로만 줄바꿈, 긴 주소만 중간에서 끊음).
-   짧은 표는 본문 폭을 채우고, 넓은 표는 표만 옆으로 밀림 — 더 있는 쪽 가장자리에 그늘(scroll)이 생기고 끝에 닿으면 덮개(local)가 가림 */
+/* 본문 표 (2026-11-30 네코 앱 표 모양 → 2026-12-04 칸 구분선·둥근 테두리). 마크다운이 <div class="table-wrap"><table>…<div class="cell">로 그림 (src/news/markdown.ts)
+   - 표 전체를 얇은 테두리 + 살짝 둥근 모서리(8px)로 감싸고, 안쪽은 가로줄·세로줄로 칸을 나눔 (가로줄만 있을 땐 칸 경계가 안 보여 읽기 힘들었음)
+   - 머리 줄은 옅은 면 색 + 작고 진하게 흐린 색으로 한 줄, 칸 폭 8~20자(낱말 단위로만 줄바꿈, 긴 주소만 중간에서 끊음)
+   - 짧은 표는 본문 폭을 채우고, 넓은 표는 테두리 안에서 표만 옆으로 밀림 — 더 있는 쪽 가장자리에 그늘(scroll)이 생기고 끝에 닿으면 덮개(local)가 가림
+     (테두리 상자가 overflow로 자르므로 머리 줄 면 색도 둥근 모서리에 맞게 잘림) */
 .prose {
   --nt-text: var(--ink);
   --nt-text-dim: var(--sub);
-  --nt-line: rgba(var(--fg), 0.16);
+  --nt-line: rgba(var(--fg), 0.16); /* 바깥 테두리·가장자리 그늘 */
+  --nt-grid: rgba(var(--fg), 0.1); /* 안쪽 칸 구분선 */
+  --nt-head: rgba(var(--fg), 0.045); /* 머리 줄 면 색 */
   --nt-bg: var(--bg); /* 본문 뒤 바탕 (가장자리 흐림에 씀) */
 }
 
@@ -1798,6 +1802,12 @@ html.menu-open body {
 }
 
 @media (prefers-color-scheme: dark) {
+  .prose {
+    --nt-line: rgba(var(--fg), 0.2);
+    --nt-grid: rgba(var(--fg), 0.12);
+    --nt-head: rgba(var(--fg), 0.06);
+  }
+
   .editor-preview .prose {
     --nt-bg: #29323e;
   }
@@ -1807,6 +1817,8 @@ html.menu-open body {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   margin: 1.2em 0;
+  border: 1px solid var(--nt-line);
+  border-radius: 8px;
   background:
     linear-gradient(to right, var(--nt-bg) 40%, transparent) left center / 28px 100% no-repeat local,
     linear-gradient(to left, var(--nt-bg) 40%, transparent) right center / 28px 100% no-repeat local,
@@ -1818,6 +1830,7 @@ html.menu-open body {
   border-collapse: collapse;
   width: max-content;
   min-width: 100%; /* 짧은 표는 본문 폭을 채움 */
+  margin: 0;
   font-size: 0.92em;
   line-height: 1.6;
   color: var(--nt-text);
@@ -1826,10 +1839,16 @@ html.menu-open body {
 .prose th,
 .prose td {
   border: none;
-  border-bottom: 0.5px solid var(--nt-line);
-  padding: 0.55em 0.9em 0.55em 0;
+  border-bottom: 1px solid var(--nt-grid);
+  padding: 0.6em 0.9em;
   text-align: left;
   vertical-align: top;
+}
+
+/* 세로줄: 첫 칸 왼쪽은 바깥 테두리가 대신함 */
+.prose th + th,
+.prose td + td {
+  border-left: 1px solid var(--nt-grid);
 }
 
 .prose .cell {
@@ -1840,6 +1859,8 @@ html.menu-open body {
 }
 
 .prose th {
+  background: var(--nt-head);
+  border-bottom-color: var(--nt-line); /* 머리 줄 아래는 조금 진하게 */
   color: var(--nt-text-dim);
   font-weight: 600;
   font-size: 0.85em;
@@ -1851,8 +1872,17 @@ html.menu-open body {
   max-width: none;
 }
 
+/* 마지막 줄 아래는 바깥 테두리가 대신함 */
 .prose tr:last-child td {
   border-bottom: none;
+}
+
+/* 폰: 칸 안 여백을 조금 줄임 */
+@media (max-width: 640px) {
+  .prose th,
+  .prose td {
+    padding: 0.55em 0.75em;
+  }
 }
 
 .sources {
