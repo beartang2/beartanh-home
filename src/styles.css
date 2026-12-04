@@ -1341,8 +1341,8 @@ html.menu-open body {
   --code-bg: #f7f4ee; /* 크림 */
   --code-head: #eee8de;
   --code-ink: #26303c;
-  --code-dim: #5f6b78;
-  /* 코드 색: 하늘·크림 사이트 색에 맞춘 차분한 색 (크림 바탕에서 모두 4.5:1 이상) */
+  --code-dim: #58636f;
+  /* 코드 색: 하늘·크림 사이트 색에 맞춘 차분한 색 (코드 바탕에서 라이트 4.9:1↑, 다크 4.8:1↑ — 2026-12-04 계산) */
   --tok-kw: #3a6b96;
   --tok-str: #44713a;
   --tok-num: #a3532c;
@@ -1353,13 +1353,18 @@ html.menu-open body {
   --tok-var: #a24a39;
   --tok-com: #5f6b78;
   --mark: rgba(240, 196, 80, 0.45);
+  /* 글자색 {핵심}·{긍정}·{경고} — 알림 상자 중요(보라)·팁(초록)·위험(빨강)과 같은 계열.
+     본문·글쓰기 미리보기·알림 상자 5종·형광펜 위 모두 4.5:1 이상 (라이트·다크 둘 다) */
+  --tc-key: #5b46a6;
+  --tc-good: #2b6a48;
+  --tc-bad: #a63a2d;
   --co-note: #34597c;
   --co-note-bg: rgba(58, 107, 150, 0.1);
-  --co-tip: #3c7a4c;
+  --co-tip: #2b6a48;
   --co-tip-bg: rgba(79, 154, 99, 0.13);
   --co-imp: #6a4f99;
   --co-imp-bg: rgba(122, 95, 170, 0.11);
-  --co-warn: #85601a;
+  --co-warn: #7a5714;
   --co-warn-bg: rgba(214, 162, 60, 0.18);
   --co-caution: #8e3e30;
   --co-caution-bg: rgba(196, 94, 74, 0.12);
@@ -1380,7 +1385,10 @@ html.menu-open body {
     --tok-meta: #d9a577;
     --tok-var: #f0a493;
     --tok-com: #7d8b99;
-    --mark: rgba(214, 170, 70, 0.34);
+    --mark: rgba(214, 170, 70, 0.28);
+    --tc-key: #c9b3ee;
+    --tc-good: #86d3a0;
+    --tc-bad: #f0a493;
     --co-note: #b3d0ea;
     --co-note-bg: rgba(143, 184, 220, 0.13);
     --co-tip: #8fd0a0;
@@ -1654,6 +1662,46 @@ html.menu-open body {
   color: inherit;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* 글자색·크기 {핵심}…{/} {크게}…{/} — 정해 둔 것만 (src/news/markdown.ts STYLES) */
+.prose .tc {
+  font-weight: 600;
+}
+
+.prose .tc--key {
+  color: var(--tc-key);
+}
+
+.prose .tc--good {
+  color: var(--tc-good);
+}
+
+.prose .tc--bad {
+  color: var(--tc-bad);
+}
+
+.prose .ts--sm {
+  font-size: 0.86em;
+}
+
+.prose .ts--lg {
+  font-size: 1.2em;
+  line-height: 1.6;
+}
+
+.prose .ts--xl {
+  font-size: 1.45em;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+/* 위·아래 첨자 x^2^ H~2~O — 줄 간격을 벌리지 않게 */
+.prose sup:not(.footnote-ref),
+.prose sub {
+  font-size: 0.72em;
+  line-height: 0;
 }
 
 /* 키 [[Ctrl]] */
@@ -3233,12 +3281,11 @@ textarea.wi {
   left: 0;
   z-index: 10;
   display: grid;
-  min-width: 190px;
+  width: max-content;
+  min-width: 180px;
   padding: 6px;
   border-radius: 14px;
-  background: var(--popover-bg);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  background: var(--surface); /* 뒤 글자가 비치지 않게 */
   box-shadow:
     0 0 0 1px rgba(var(--fg), 0.06),
     0 14px 34px rgba(var(--shadow), 0.16);
@@ -3275,24 +3322,50 @@ textarea.wi {
   outline: none;
 }
 
+.tb-menu-kind {
+  margin-left: auto;
+  padding-left: 16px;
+  white-space: nowrap;
+  color: var(--sub);
+  font-size: 11.5px;
+}
+
+/* 메뉴 앞 견본: 알림 상자는 색 점, 글자색·크기는 그 모양의 '가' */
+.tb-swatch {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tb-swatch--none {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.tb-swatch--key { color: var(--tc-key); }
+.tb-swatch--good { color: var(--tc-good); }
+.tb-swatch--bad { color: var(--tc-bad); }
+.tb-swatch--sm { font-size: 12px; }
+.tb-swatch--lg { font-size: 18px; }
+.tb-swatch--xl { font-size: 22px; }
+
 .tb-dot {
   width: 10px;
   height: 10px;
+  margin: 0 6px;
   border-radius: 50%;
   background: var(--c);
 }
 
-.tb-menu-kind {
-  margin-left: auto;
-  color: var(--sub);
-  font-size: 11px;
-}
-
-.tb-menu-item--note { --c: var(--co-note); }
-.tb-menu-item--tip { --c: var(--co-tip); }
-.tb-menu-item--important { --c: var(--co-imp); }
-.tb-menu-item--warning { --c: var(--co-warn); }
-.tb-menu-item--caution { --c: var(--co-caution); }
+.tb-dot--note { --c: var(--co-note); }
+.tb-dot--tip { --c: var(--co-tip); }
+.tb-dot--important { --c: var(--co-imp); }
+.tb-dot--warning { --c: var(--co-warn); }
+.tb-dot--caution { --c: var(--co-caution); }
 
 .md-busy {
   margin: 6px 0 0;

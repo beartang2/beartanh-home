@@ -163,3 +163,36 @@ export function footnote(s: Sel): Edit[] {
     { from: at, to: at, text: ref, selStart: defStart, selEnd: defStart + '각주 내용'.length }
   ];
 }
+
+/** 글자색·크기 — 사이트에 정해 둔 것만 (src/news/markdown.ts STYLES와 같은 이름) */
+export const COLOR_STYLES = [
+  { name: '핵심', hint: '요점·중요한 숫자', cls: 'key' },
+  { name: '긍정', hint: '좋아진 점·장점', cls: 'good' },
+  { name: '경고', hint: '나빠진 점·주의할 점', cls: 'bad' }
+] as const;
+export const SIZE_STYLES = [
+  { name: '작게', label: '작게', cls: 'sm' },
+  { name: '크게', label: '크게', cls: 'lg' },
+  { name: '아주크게', label: '아주 크게', cls: 'xl' }
+] as const;
+
+/**
+ * {이름}…{/} 씌우기. 같은 무리(색끼리·크기끼리)가 이미 씌워져 있으면 바꾸고, 같은 걸 다시 고르거나 name이 null이면 벗김
+ * (선택이 표시 바로 안쪽이어도, 표시까지 포함해도 알아봄)
+ */
+export function setStyle(s: Sel, group: readonly string[], name: string | null): Edit {
+  const { value, start, end } = s;
+  const sel = value.slice(start, end);
+  const swap = (from: number, to: number, inner: string, x: string): Edit => {
+    if (!name || name === x) return { from, to, text: inner, selStart: from, selEnd: from + inner.length };
+    const open = `{${name}}`;
+    return { from, to, text: `${open}${inner}{/}`, selStart: from + open.length, selEnd: from + open.length + inner.length };
+  };
+  for (const x of group) {
+    const open = `{${x}}`;
+    if (value.slice(start - open.length, start) === open && value.slice(end, end + 3) === '{/}') return swap(start - open.length, end + 3, sel, x);
+    if (sel.length >= open.length + 3 && sel.startsWith(open) && sel.endsWith('{/}')) return swap(start, end, sel.slice(open.length, -3), x);
+  }
+  if (!name) return { from: start, to: end, text: sel, selStart: start, selEnd: end };
+  return wrap(s, `{${name}}`, '{/}', '글자');
+}

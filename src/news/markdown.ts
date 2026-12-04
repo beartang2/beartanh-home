@@ -13,6 +13,10 @@
  *    문단에 그림만 있으면 <figure> + 설명을 캡션으로, ("…" 제목을 주면 제목이 캡션). 파일 이름의 -가로x세로로 자리를 미리 잡음
  *  - 각주 [^1] … [^1]: 설명 (markdown-it-footnote), 형광펜 ==강조== (markdown-it-mark), 키 [[Ctrl]] [[Ctrl+C]] → <kbd>
  *  - 구분선 --- 은 가운데 점 세 개 (CSS)
+ *  - 글자색·크기 (2026-12-04): {핵심}…{/} {긍정}…{/} {경고}…{/} · {작게}…{/} {크게}…{/} {아주크게}…{/} — 정해 둔 것만(STYLES),
+ *    다크 모드 색도 정해 둠. 겹쳐 쓸 수 있음 {크게}{핵심}…{/}{/}. 안쪽의 **굵게** 같은 꾸미기도 됨
+ *  - 위·아래 첨자 (2026-12-04): x^2^ · H~2~O — 띄어쓰기 없이 20자까지. 아래 첨자는 한글이 없고 '1~2'처럼 숫자 범위가 아닐 때만
+ *    (한국어의 물결표 '1~2분', '좋아요~'와 헷갈리지 않게)
  * 브라우저·Node 둘 다에서 돌도록 Node 모듈을 쓰지 않음
  */
 import MarkdownIt, { type Token, type StateCore, type StateInline } from 'markdown-it';
@@ -166,6 +170,82 @@ function kbd(state: StateInline, silent: boolean) {
   return true;
 }
 
+// ── 글자색·크기 {핵심}…{/} ──────────────────────────────
+/** 쓸 수 있는 이름 → class (영어 이름도 받음). 색은 styles.css의 --tc-*, 크기는 .ts--* */
+const STYLES: Record<string, string> = {
+  핵심: 'tc tc--key', key: 'tc tc--key',
+  긍정: 'tc tc--good', good: 'tc tc--good',
+  경고: 'tc tc--bad', bad: 'tc tc--bad',
+  작게: 'ts ts--sm', small: 'ts ts--sm',
+  크게: 'ts ts--lg', large: 'ts ts--lg',
+  아주크게: 'ts ts--xl', xlarge: 'ts ts--xl'
+};
+const STYLE_OPEN = new RegExp(`^\\{(${Object.keys(STYLES).join('|')})\\}`);
+const STYLE_CLOSE = '{/}';
+
+/** {이름} 다음부터 짝이 맞는 {/}의 위치 (안에 또 {이름}이 있으면 그만큼 건너뜀), 없으면 -1 */
+function styleEnd(src: string, from: number, max: number) {
+  let depth = 0;
+  for (let i = from; i < max; i++) {
+    if (src.charCodeAt(i) !== 0x7b) continue;
+    if (src.startsWith(STYLE_CLOSE, i)) {
+      if (depth === 0) return i;
+      depth--;
+      i += 2;
+    } else {
+      const m = STYLE_OPEN.exec(src.slice(i, i + 8));
+      if (m) {
+        depth++;
+        i += m[0].length - 1;
+      }
+    }
+  }
+  return -1;
+}
+
+function styleSpan(state: StateInline, silent: boolean) {
+  const { src, pos, posMax } = state;
+  if (src.charCodeAt(pos) !== 0x7b) return false;
+  const m = STYLE_OPEN.exec(src.slice(pos, pos + 8));
+  if (!m) return false;
+  const start = pos + m[0].length;
+  const end = styleEnd(src, start, posMax);
+  if (end <= start) return false;
+  if (!silent) {
+    // 링크 글자처럼 안쪽을 다시 인라인으로 해석 (push가 꾸미기 짝 맞춤 범위를 나눠 줌)
+    state.push('style_open', 'span', 1).attrSet('class', STYLES[m[1]!]!);
+    state.pos = start;
+    state.posMax = end;
+    state.md.inline.tokenize(state);
+    state.posMax = posMax;
+    state.push('style_close', 'span', -1);
+  }
+  state.pos = end + STYLE_CLOSE.length;
+  return true;
+}
+
+// ── 위·아래 첨자 x^2^ H~2~O ─────────────────────────────
+function script(marker: '^' | '~', tag: 'sup' | 'sub') {
+  const code = marker.charCodeAt(0);
+  return (state: StateInline, silent: boolean) => {
+    const { src, pos, posMax } = state;
+    if (src.charCodeAt(pos) !== code) return false;
+    if (marker === '~' && (src.charCodeAt(pos + 1) === code || src.charCodeAt(pos - 1) === code)) return false; // ~~취소선~~
+    const end = src.indexOf(marker, pos + 1);
+    if (end < 0 || end > posMax || end === pos + 1 || end - pos - 1 > 20) return false;
+    const inner = src.slice(pos + 1, end);
+    if (/\s/.test(inner)) return false;
+    if (marker === '~') {
+      if (src.charCodeAt(end + 1) === code) return false; // 다음이 ~~면 취소선 쪽
+      if (/[\u3131-\u318e\uac00-\ud7a3]/.test(inner)) return false; // 한글이 있으면 물결표로 봄 ('1~2분', '좋아요~')
+      if (/\d/.test(src[pos - 1] ?? '') && /^\d/.test(inner)) return false; // 숫자 범위 '10~20'
+    }
+    if (!silent) state.push(tag, tag, 0).content = inner;
+    state.pos = end + 1;
+    return true;
+  };
+}
+
 // ── 조립 ────────────────────────────────────────────────
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
 md.use(footnote).use(mark);
@@ -173,6 +253,9 @@ md.validateLink = (url: string) => isHttpsUrl(url) || LIMITS.bodyImage.test(url)
 md.core.ruler.push('callouts', callouts);
 md.core.ruler.push('figures', figures);
 md.inline.ruler.before('link', 'kbd', kbd);
+md.inline.ruler.before('emphasis', 'style_span', styleSpan);
+md.inline.ruler.before('strikethrough', 'sub', script('~', 'sub'));
+md.inline.ruler.before('emphasis', 'sup', script('^', 'sup'));
 
 const rules = md.renderer.rules;
 
@@ -229,6 +312,9 @@ rules.image = (tokens, idx, options, env, self) => {
   const caption = String(t.attrGet('title') ?? '').trim() || alt;
   return `<figure class="figure">${img}${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>\n`;
 };
+
+rules.sup = (tokens, idx) => `<sup>${esc(tokens[idx]!.content)}</sup>`;
+rules.sub = (tokens, idx) => `<sub>${esc(tokens[idx]!.content)}</sub>`;
 
 rules.kbd = (tokens, idx) => {
   const keys = tokens[idx]!.content.split(/\s*\+\s*/);
