@@ -1,6 +1,6 @@
 /**
  * 글쓰기 페이지(/write/) — 다희 전용. Cloudflare Access가 앞에서 로그인을 받고(다희 메일만), 관리 API가 토큰을 다시 확인함
- *  - 목록: 저장소에 있는 글 전부(다희·유르미) → 보기 · 고치기 · 내리기
+ *  - 목록: 저장소에 있는 글 전부(다희·유르미) → 보기 · 수정 · 삭제 (줄 오른쪽 아이콘 버튼, 2026-12-05)
  *  - 편집기: 제목 · 요약 · 주소 · 태그 · 썸네일(1200×630으로 맞춤) · 본문(마크다운) · 출처 → 오른쪽(좁으면 탭)에 글 페이지 모양 미리보기
  *  - 쓰는 중인 내용은 이 브라우저에 임시 저장 (올리면 지움)
  * 미리 그린 HTML은 '불러오는 중' 화면까지만 (로그인·글 목록은 브라우저에서) → 검색 제외(noindex)
@@ -154,7 +154,7 @@ export default function WritePage() {
           notice={notice}
           onNew={() => void open(null)}
           onEdit={(id) => void open(id)}
-          onRemoved={(id) => done(`글을 내렸습니다 (${id}). 1~2분 뒤 사이트에서 사라집니다.`)}
+          onRemoved={(id) => done(`글을 삭제했습니다 (${id}). 1~2분 뒤 사이트에서 사라집니다.`)}
         />
       )}
 
@@ -235,7 +235,7 @@ function PostList({
       setConfirm(null);
       onRemoved(id);
     } catch (e) {
-      setErr(e instanceof ApiError ? e.errors.join(' ') : '내리지 못했습니다');
+      setErr(e instanceof ApiError ? e.errors.join(' ') : '삭제하지 못했습니다');
     } finally {
       setBusy(null);
     }
@@ -256,8 +256,10 @@ function PostList({
         <p className="write-count">
           글 <b>{posts.length}</b>
         </p>
-        <button type="button" className="btn btn--primary" onClick={onNew}>
-          새 글 쓰기
+        <button type="button" className="btn btn--primary btn--sm new-btn" onClick={onNew}>
+          <Icon.squarePen />
+          <span className="new-btn-long">새 글 쓰기</span>
+          <span className="new-btn-short">새 글</span>
         </button>
       </div>
       {err && <p className="write-notice write-notice--bad">{err}</p>}
@@ -287,29 +289,38 @@ function PostList({
                 <p className="write-item-title">{p.title ?? p.id}</p>
                 <p className="write-item-id mono">/news/{p.id}/</p>
               </div>
-              {confirm === p.id ? (
-                <div className="write-actions write-confirm">
-                  <span>이 글을 내릴까요? 썸네일도 함께 지웁니다.</span>
-                  <button type="button" className="btn btn--danger" disabled={busy === p.id} onClick={() => void remove(p.id)}>
-                    {busy === p.id ? '내리는 중…' : '내리기'}
-                  </button>
-                  <button type="button" className="btn glass" onClick={() => setConfirm(null)}>
-                    그만두기
-                  </button>
-                </div>
-              ) : (
-                <div className="write-actions">
-                  {p.live && (
-                    <a className="btn glass btn--sm" href={`/news/${p.id}/`} target="_blank" rel="noopener noreferrer">
-                      보기
-                    </a>
-                  )}
-                  <button type="button" className="btn glass btn--sm" onClick={() => onEdit(p.id)}>
-                    고치기
-                  </button>
-                  <button type="button" className="btn glass btn--sm btn--quiet" onClick={() => setConfirm(p.id)}>
-                    내리기
-                  </button>
+              {/* 줄 오른쪽 아이콘 버튼: 보기(사이트에 있을 때만, 새 탭) · 수정 · 삭제 — 글자는 aria-label·말풍선(title)으로 */}
+              <div className="write-actions">
+                {p.live && (
+                  <a className="act-btn" href={`/news/${p.id}/`} target="_blank" rel="noopener noreferrer" aria-label={`보기: ${p.title ?? p.id}`} title="사이트에서 보기">
+                    <Icon.external />
+                  </a>
+                )}
+                <button type="button" className="act-btn" onClick={() => onEdit(p.id)} aria-label={`수정: ${p.title ?? p.id}`} title="수정">
+                  <Icon.pencil />
+                </button>
+                <button
+                  type="button"
+                  className={confirm === p.id ? 'act-btn act-btn--danger is-on' : 'act-btn act-btn--danger'}
+                  onClick={() => setConfirm(confirm === p.id ? null : p.id)}
+                  aria-label={`삭제: ${p.title ?? p.id}`}
+                  aria-expanded={confirm === p.id}
+                  title="삭제"
+                >
+                  <Icon.trash />
+                </button>
+              </div>
+              {confirm === p.id && (
+                <div className="write-confirm" role="alert">
+                  <span>이 글을 삭제할까요? 썸네일도 함께 지웁니다.</span>
+                  <div className="write-confirm-btns">
+                    <button type="button" className="btn glass btn--sm" onClick={() => setConfirm(null)}>
+                      취소
+                    </button>
+                    <button type="button" className="btn btn--danger btn--sm" disabled={busy === p.id} onClick={() => void remove(p.id)}>
+                      {busy === p.id ? '삭제하는 중…' : '삭제'}
+                    </button>
+                  </div>
                 </div>
               )}
             </li>
@@ -517,7 +528,7 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
         <button type="button" className="back-btn" onClick={onCancel}>
           ← 글 목록
         </button>
-        <p className="editor-title">{id ? '글 고치기' : '새 글'}</p>
+        <p className="editor-title">{id ? '글 수정' : '새 글'}</p>
         <div className="seg glass editor-tabs" role="tablist" aria-label="쓰기와 미리보기">
           <button type="button" role="tab" aria-selected={tab === 'write'} className={tab === 'write' ? 'seg-btn is-active' : 'seg-btn'} onClick={() => setTab('write')}>
             쓰기
@@ -723,7 +734,7 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
               취소
             </button>
             <button type="submit" className="btn btn--primary" disabled={saving}>
-              {saving ? '올리는 중…' : id ? '고친 내용 올리기' : '올리기'}
+              {saving ? '올리는 중…' : id ? '수정한 내용 올리기' : '올리기'}
             </button>
           </div>
         </form>

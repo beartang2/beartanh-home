@@ -1263,14 +1263,59 @@ html.menu-open body {
   margin: 0;
 }
 
-.owner-bar {
-  margin: 20px 0 0;
+/* 글 목록 제목 줄: 제목 + 오른쪽 새 글 쓰기 */
+.page-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.page-head-row h1 {
+  min-width: 0;
 }
 
 .owner-btn {
+  flex: none;
   gap: 6px;
   height: 34px;
   animation: owner-in 0.25s ease-out both;
+}
+
+/* 새 글 쓰기 버튼: 넓은 화면은 '새 글 쓰기', 폰은 조금 작게 '새 글' */
+.new-btn {
+  gap: 6px;
+}
+
+.new-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.new-btn-short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .new-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .new-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .new-btn-long {
+    display: none;
+  }
+
+  .new-btn-short {
+    display: inline;
+  }
 }
 
 @keyframes owner-in {
@@ -3168,13 +3213,33 @@ button.btn:not(.glass):not(.btn--primary):not(.btn--danger) {
   list-style: none;
 }
 
+/* 목록 한 줄: 썸네일 | 글 정보 | 아이콘 버튼(보기·수정·삭제). 삭제 확인은 줄 아래 전체 폭 (2026-12-05) */
 .write-item {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'thumb main actions'
+    'confirm confirm confirm';
   align-items: center;
-  gap: 12px 20px;
+  gap: 0 20px;
   padding: 18px 4px;
   border-top: 1px solid var(--line);
+}
+
+.write-item > .write-thumb {
+  grid-area: thumb;
+}
+
+.write-item > .write-item-main {
+  grid-area: main;
+}
+
+.write-item > .write-actions {
+  grid-area: actions;
+}
+
+.write-item > .write-confirm {
+  grid-area: confirm;
 }
 
 .write-item:last-child {
@@ -3190,8 +3255,7 @@ button.btn:not(.glass):not(.btn--primary):not(.btn--danger) {
 }
 
 .write-item-main {
-  flex: 1;
-  min-width: 220px;
+  min-width: 0;
 }
 
 .write-item-title {
@@ -3226,14 +3290,97 @@ button.btn:not(.glass):not(.btn--primary):not(.btn--danger) {
 
 .write-actions {
   display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 아이콘 버튼 (보기·수정·삭제): 평소엔 흐리게, 올리면 면 색. 삭제는 빨강 */
+.act-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+
+.act-btn:hover {
+  background: rgba(var(--fg), 0.07);
+  color: var(--ink);
+}
+
+.act-btn:active {
+  transform: scale(0.92);
+}
+
+.act-btn--danger:hover,
+.act-btn--danger.is-on {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.write-confirm {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 14px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 14px;
+  background: var(--danger-bg);
+  animation: owner-in 0.2s ease-out both;
 }
 
 .write-confirm span {
   font-size: 14px;
   color: var(--danger);
+}
+
+.write-confirm-btns {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* 폰: 썸네일은 빼고 글 정보 | 아이콘 버튼. 버튼은 위쪽에 맞춤 */
+@media (max-width: 640px) {
+  .write-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'main actions'
+      'confirm confirm';
+    align-items: start;
+    gap: 0 8px;
+    padding: 16px 0;
+  }
+
+  .write-item > .write-thumb {
+    display: none;
+  }
+
+  .write-actions {
+    gap: 0;
+    margin-top: -6px;
+    margin-right: -6px;
+  }
+
+  .act-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .write-item-title {
+    font-size: 16.5px;
+  }
 }
 
 /* 편집기 */

@@ -35,15 +35,18 @@ export function NewsPage() {
   return (
     <main className="wrap page">
       <header className="page-head">
-        <h1>Devlog &amp; News</h1>
-        <p className="lead">만들면서 배운 것을 적는 개발기와, AI 네코 유르미가 고른 게임·IT 소식입니다.</p>
-        {owner && (
-          <p className="owner-bar">
-            <a className="btn btn--primary btn--sm owner-btn" href={writeHref()}>
-              <Icon.squarePen /> 새 글 쓰기
+        {/* 제목 줄 오른쪽에 (다희 브라우저에서만) 새 글 쓰기 — 화면이 붙은 뒤 나타나도 제목은 그대로 */}
+        <div className="page-head-row">
+          <h1>Devlog &amp; News</h1>
+          {owner && (
+            <a className="btn btn--primary btn--sm owner-btn new-btn" href={writeHref()}>
+              <Icon.squarePen />
+              <span className="new-btn-long">새 글 쓰기</span>
+              <span className="new-btn-short">새 글</span>
             </a>
-          </p>
-        )}
+          )}
+        </div>
+        <p className="lead">만들면서 배운 것을 적는 개발기와, AI 네코 유르미가 고른 게임·IT 소식입니다.</p>
       </header>
       {newsIndex.length ? (
         <>
