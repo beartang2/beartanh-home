@@ -63,30 +63,40 @@ function lineRange({ value, start, end }: Sel) {
 }
 
 /**
- * 줄 머리 표시: ## 제목, > 인용, - 목록, 1. 번호 목록. 선택한 줄 모두 이미 그 표시면 풂
- * 제목은 다른 단계(###)였으면 바꿔 줌
+ * 줄 머리 표시: ## 제목, > 인용, - 목록, 1. 번호 목록 (2026-12-05 다시 씀)
+ *  - 예전엔 버튼마다 자기 표시만 지우고 다른 표시 앞에 또 붙여서 "> - > - 1. …"처럼 쌓였음
+ *  - 이제 줄마다 [인용 ">"] + [종류 하나(## · ### · - · 1.)] + 글자 로 보고:
+ *    인용 버튼은 맨 앞 ">"를 켜고 끔(한 단계만), 제목·목록 버튼은 종류 자리를 바꿈(같은 걸 다시 누르면 뺌)
+ *    → 아무리 눌러도 줄마다 표시는 최대 "> 1. "처럼 두 개까지
  */
 export function linePrefix(s: Sel, kind: 'h2' | 'h3' | 'quote' | 'ul' | 'ol'): Edit {
   const { from, to } = lineRange(s);
   const lines = s.value.slice(from, to).split('\n');
-  const mark = { h2: '## ', h3: '### ', quote: '> ', ul: '- ', ol: '1. ' }[kind];
-  const strip = {
-    h2: /^#{1,6}\s+/,
-    h3: /^#{1,6}\s+/,
-    quote: /^>\s?/,
-    ul: /^[-*+]\s+/,
-    ol: /^\d+[.)]\s+/
-  }[kind];
-  const has = (l: string) => (kind === 'ol' ? /^\d+[.)]\s+/.test(l) : l.startsWith(mark));
-  const body = lines.filter((l) => l.trim());
-  const all = body.length > 0 && body.every(has);
+  const TYPE = /^(?:#{1,6}[ \t]+|[-*+][ \t]+|\d+[.)][ \t]+)/;
+  const parse = (l: string) => {
+    const quote = /^(?:>[ \t]?)+/.exec(l)?.[0] ?? '';
+    const rest = l.slice(quote.length);
+    const type = TYPE.exec(rest)?.[0] ?? '';
+    return { quote, type, text: rest.slice(type.length) };
+  };
+  const is = {
+    h2: (t: string) => /^##[ \t]/.test(t),
+    h3: (t: string) => /^###[ \t]/.test(t),
+    ul: (t: string) => /^[-*+][ \t]/.test(t),
+    ol: (t: string) => /^\d+[.)][ \t]/.test(t)
+  };
+  const parts = lines.map(parse);
+  const body = parts.filter((_, i) => lines[i]!.trim());
+  // 고른 줄이 모두 이미 그 표시면 → 빼기
+  const all = body.length > 0 && body.every((p) => (kind === 'quote' ? p.quote !== '' : is[kind](p.type)));
   let n = 0;
-  const out = lines.map((l) => {
+  const out = lines.map((l, i) => {
     if (!l.trim()) return l;
-    const bare = l.replace(strip, '');
-    if (all) return bare;
+    const p = parts[i]!;
+    if (kind === 'quote') return `${all ? '' : '> '}${p.type}${p.text}`;
     n++;
-    return `${kind === 'ol' ? `${n}. ` : mark}${bare}`;
+    const mark = all ? '' : { h2: '## ', h3: '### ', ul: '- ', ol: `${n}. ` }[kind];
+    return `${p.quote ? '> ' : ''}${mark}${p.text}`;
   });
   const text = out.join('\n');
   // 한 줄에 커서만 있었으면 커서를 줄 끝으로, 여러 줄이면 바꾼 줄 전체를 선택
