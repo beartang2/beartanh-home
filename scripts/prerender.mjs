@@ -132,6 +132,14 @@ const pages = [
     description: '다희가 블로그 글을 쓰고 고치는 페이지입니다.',
     noindex: true
   },
+  // 곰돌이 굴: 글쓰기 로그인 입구 (곰돌이 로고 2초 길게 누르기). 링크 없이 숨겨 둔 페이지라 검색 제외, robots.txt에도 안 적음(적으면 주소가 드러남)
+  {
+    path: '/den/',
+    route: { kind: 'den' },
+    title: '곰돌이 굴 | BeartanH',
+    description: '곰돌이를 오래 누르면 나오는 곳입니다.',
+    noindex: true
+  },
   // 없는 주소: Cloudflare가 dist/404.html을 404로 줌 (wrangler.jsonc not_found_handling). 주소가 제각각이라 #root에 표시를 남김
   {
     path: '/404.html',
@@ -208,4 +216,4 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>BeartanH Devlog &amp; News</title><link>${SITE}/news/</link><description>다희가 쓰는 개발기와, AI 네코 유르미가 고른 게임·IT 소식</description><language>ko</language>\n${items}\n</channel></rss>\n`
 );
 
-console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·글 ${news.length}·소개·개인정보 처리방침·글쓰기·404), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);
+console.log(`프리렌더: ${pages.length}쪽 (홈·프로젝트 ${projects.length}·글 ${news.length}·소개·개인정보 처리방침·글쓰기·곰돌이 굴·404), 평균 ${Math.round(bytes / pages.length / 1024)}KB + sitemap.xml·news/index.json·news/feed.xml`);

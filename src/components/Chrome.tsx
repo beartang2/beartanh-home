@@ -10,6 +10,7 @@ import newsIndex from 'virtual:news-index';
 import { projects } from '../data/projects';
 import { CONTACT_EMAIL, GITHUB_URL } from '../data/site';
 import { navOf, type NavKey, type Route } from '../route';
+import { go, useLongPress } from '../lib/longPress';
 
 export type BearLook = 'plain' | 'shades' | 'blush' | 'wink';
 
@@ -198,6 +199,8 @@ export function SiteHeader({ route }: { route: Route }) {
   const active = navOf(route);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const brandRef = useRef<HTMLAnchorElement>(null);
+  useLongPress(brandRef, () => go('/den/'));
   const closeRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
   // 움직임(transition)은 첫 화면이 그려진 다음부터 — 새로 고칠 때 사이드바가 옆에서 스쳐 지나가지 않게
@@ -241,7 +244,8 @@ export function SiteHeader({ route }: { route: Route }) {
             >
               <Icon.panel />
             </button>
-            <a className="brand" href="/" aria-label="beartanh.dev 홈">
+            {/* 곰돌이 로고를 2초 길게 누르면 곰돌이 굴(/den/, 글쓰기 로그인 입구)로 — 그냥 누르면 홈 */}
+            <a ref={brandRef} className="brand brand--hold" href="/" aria-label="beartanh.dev 홈">
               <BearMark />
               <span className="mono">beartanh.dev</span>
             </a>

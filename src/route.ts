@@ -13,6 +13,7 @@ export type Route =
   | { kind: 'privacy' }
   | { kind: 'privacy-old'; id: string }
   | { kind: 'write' }
+  | { kind: 'den' } // 곰돌이 굴: 글쓰기 로그인 입구 (곰돌이 로고 2초 길게 누르기, src/pages/Den.tsx)
   | { kind: 'notfound' };
 
 export function parseRoute(path: string): Route {
@@ -28,6 +29,7 @@ export function parseRoute(path: string): Route {
   const pv = /^\/privacy\/(\d{4}-\d{2}-\d{2})\/?$/.exec(p);
   if (pv) return { kind: 'privacy-old', id: pv[1]! };
   if (/^\/write\/?$/.test(p)) return { kind: 'write' };
+  if (/^\/den\/?$/.test(p)) return { kind: 'den' };
   if (p === '/' || p === '') return { kind: 'home' };
   // 그 밖의 주소는 없는 페이지 (배포본에선 Cloudflare가 404.html을 줌, 404.html의 #root에 data-route="notfound")
   return { kind: 'notfound' };
