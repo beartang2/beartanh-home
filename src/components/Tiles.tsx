@@ -56,11 +56,12 @@ export function ProjectRow({ p, headingLevel = 3, i }: { p: Project; headingLeve
 
 export function AuthorLabel({ author }: { author: string }) {
   return (
-    <>
+    // 'AI 네코 유르미'가 줄 끝에서 반으로 갈리지 않게 한 덩어리로 (폰 글쓰기 목록에서 뱃지가 잘렸음, 2026-12-05)
+    <span className="author-label">
       {/* 유르미 글: 'AI 네코 유르미' — 네코는 종류, 유르미는 이름 */}
       {author === AI_AUTHOR && <span className="ai-badge">AI 네코</span>}
       {author}
-    </>
+    </span>
   );
 }
 
