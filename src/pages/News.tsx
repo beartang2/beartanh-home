@@ -7,7 +7,7 @@
 import newsIndex from 'virtual:news-index';
 import { AuthorLabel, PostRow, PostsEmpty } from '../components/Tiles';
 import { AI_AUTHOR, asset } from '../data/site';
-import { newsDateLabel, type NewsArticle, type NewsMeta } from '../news/types';
+import { newsDateTimeLabel, type NewsArticle, type NewsMeta } from '../news/types';
 import { countBy, ListTools, NoMatch, type FilterGroup } from '../components/ListTools';
 import { matches, pass, useListQuery } from '../lib/listQuery';
 import { useOwner, writeHref } from '../lib/owner';
@@ -89,15 +89,16 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
         <header>
           <p className="post-meta">
             <time className="mono" dateTime={article.date}>
-              {newsDateLabel(article.date)}
+              {newsDateTimeLabel(article.date)}
             </time>{' '}
             · <AuthorLabel author={article.author} />
-            {article.updated && newsDateLabel(article.updated) !== newsDateLabel(article.date) && (
+            {/* 올린 시각과 분까지 같으면 고친 시각은 숨김 */}
+            {article.updated && newsDateTimeLabel(article.updated) !== newsDateTimeLabel(article.date) && (
               <>
                 {' '}
-                · 고친 날{' '}
+                · 고친 시각{' '}
                 <time className="mono" dateTime={article.updated}>
-                  {newsDateLabel(article.updated)}
+                  {newsDateTimeLabel(article.updated)}
                 </time>
               </>
             )}

@@ -24,8 +24,17 @@ export interface NewsArticle extends NewsMeta {
 
 export const newsPath = (n: Pick<NewsMeta, 'id'>) => `/news/${n.id}/`;
 
-/** "2026-11-24T10:00:00+09:00" → "2026년 11월 24일" (한국 시간, 서버·브라우저 같은 값) */
+/** ISO → 한국 시간으로 옮긴 "2026-11-24T10:00:00.000Z" 모양. 브라우저 시간대를 쓰지 않아 서버·브라우저가 같은 값 */
+const kst = (iso: string) => new Date(Date.parse(iso) + 9 * 3_600_000).toISOString();
+
+/** "2026-11-24T10:00:00+09:00" → "2026년 11월 24일" (한국 시간) */
 export function newsDateLabel(iso: string): string {
-  const d = new Date(Date.parse(iso) + 9 * 3_600_000).toISOString();
+  const d = kst(iso);
   return `${d.slice(0, 4)}년 ${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
+}
+
+/** "2026-12-05T13:19:12.328Z" → "2026년 12월 5일 22:19" (한국 시간, 24시간제). 시각 없이 날짜만 적힌 값("2026-11-24")은 날짜만 */
+export function newsDateTimeLabel(iso: string): string {
+  if (!iso.includes('T')) return newsDateLabel(iso);
+  return `${newsDateLabel(iso)} ${kst(iso).slice(11, 16)}`;
 }

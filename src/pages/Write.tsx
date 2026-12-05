@@ -11,7 +11,7 @@ import { Icon } from '../components/Chrome';
 import { AuthorLabel } from '../components/Tiles';
 import { AI_AUTHOR, asset } from '../data/site';
 import { kstDate, LIMITS, validateNews, type NewsSource } from '../news/schema';
-import { newsDateLabel } from '../news/types';
+import { newsDateTimeLabel } from '../news/types';
 import { ApiError, realApi, type Post, type PostPayload, type PostSummary, type WriteApi } from '../write/api';
 import { fakeApi } from '../write/fake';
 import { makeThumbnail } from '../write/image';
@@ -277,7 +277,7 @@ function PostList({
               </span>
               <div className="write-item-main">
                 <p className="post-meta">
-                  {p.date ? newsDateLabel(p.date) : p.id.slice(0, 10)}
+                  {p.date ? newsDateTimeLabel(p.date) : p.id.slice(0, 10)}
                   {p.author && (
                     <>
                       {' '}
@@ -744,7 +744,7 @@ function Editor({ post, onCancel, onSaved }: { post: Post | null; onCancel: () =
           <article className="article">
             <header>
               <p className="post-meta">
-                <span className="mono">{newsDateLabel(post?.date ?? new Date().toISOString())}</span> · <AuthorLabel author={author} />
+                <span className="mono">{newsDateTimeLabel(post?.date ?? new Date().toISOString())}</span> · <AuthorLabel author={author} />
               </p>
               <h1>{form.title.trim() || '제목'}</h1>
               {form.summary.trim() && <p className="lead">{form.summary}</p>}

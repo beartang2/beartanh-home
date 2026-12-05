@@ -5,7 +5,7 @@
 import type { CSSProperties } from 'react';
 import { projectPath, statusLabel, type Project } from '../data/projects';
 import { AI_AUTHOR, asset } from '../data/site';
-import { newsDateLabel, newsPath, type NewsMeta } from '../news/types';
+import { newsDateTimeLabel, newsPath, type NewsMeta } from '../news/types';
 import { BearMark, Icon } from './Chrome';
 
 export function ProjectThumb({ p, large = false }: { p: Project; large?: boolean }) {
@@ -71,7 +71,7 @@ export function PostRow({ n, headingLevel = 3, i }: { n: NewsMeta; headingLevel?
     <>
       <span className="post-meta">
         <time className="mono" dateTime={n.date}>
-          {newsDateLabel(n.date)}
+          {newsDateTimeLabel(n.date)}
         </time>{' '}
         · <AuthorLabel author={n.author} />
       </span>
