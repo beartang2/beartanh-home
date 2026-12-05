@@ -269,12 +269,25 @@ h3,
   font-weight: 500;
 }
 
-/* 곰돌이 로고 길게 누르기 → 곰돌이 굴 (src/lib/longPress.ts). 휴대폰 길게 누르기 메뉴·글자 선택을 끔 */
-.brand--hold {
+/* 곰돌이 로고 길게 누르기 → 곰돌이 굴 (src/lib/longPress.ts). 휴대폰 길게 누르기 메뉴·글자 선택·끌기를 끔
+   (도구줄 전체에서 글자 선택을 끔 — 로고 옆 글자로 선택이 번지며 누르기가 끊겼음) */
+.topbar {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.brand--hold,
+.brand--hold * {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-  touch-action: manipulation;
+  -webkit-user-drag: none;
+}
+
+.brand--hold {
+  touch-action: none; /* 로고 위에서 시작한 터치는 스크롤·확대 대신 누르기로만 씀 */
+  -webkit-tap-highlight-color: transparent;
 }
 
 .brand--hold .bear {

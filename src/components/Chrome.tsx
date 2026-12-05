@@ -245,7 +245,7 @@ export function SiteHeader({ route }: { route: Route }) {
               <Icon.panel />
             </button>
             {/* 곰돌이 로고를 2초 길게 누르면 곰돌이 굴(/den/, 글쓰기 로그인 입구)로 — 그냥 누르면 홈 */}
-            <a ref={brandRef} className="brand brand--hold" href="/" aria-label="beartanh.dev 홈">
+            <a ref={brandRef} className="brand brand--hold" href="/" aria-label="beartanh.dev 홈" draggable={false}>
               <BearMark />
               <span className="mono">beartanh.dev</span>
             </a>
