@@ -79,20 +79,19 @@ export function PostRow({ n, headingLevel = 3, i }: { n: NewsMeta; headingLevel?
       <span className="row-sub">{n.summary}</span>
     </>
   );
-  // 프로젝트 줄처럼 왼쪽에 그림. 좁은 화면에선 카드로 바뀌며 그림이 위로 (styles.css .rows--posts)
-  // 썸네일이 없는 글은 기본 그림: 곰 로고 + 옅은 바탕 (유르미 글 하늘색, 다희 글 베이지). 파일이 아니라 코드로 그려 다크 모드도 따라감
-  return (
-    <a className="row post-row post-row--thumb" href={newsPath(n)} style={order(i)}>
-      {n.thumbnail ? (
+  // 썸네일이 있는 글(다희 글)은 프로젝트 줄처럼 왼쪽에 그림
+  if (n.thumbnail)
+    return (
+      <a className="row post-row post-row--thumb" href={newsPath(n)} style={order(i)}>
         <span className="thumb">
           <img src={asset(n.thumbnail)} alt="" loading="lazy" decoding="async" width={1200} height={630} />
         </span>
-      ) : (
-        <span className={`thumb thumb--default${n.author === AI_AUTHOR ? '' : ' thumb--devlog'}`}>
-          <BearMark size={48} />
-        </span>
-      )}
-      <span className="row-main">{text}</span>
+        <span className="row-main">{text}</span>
+      </a>
+    );
+  return (
+    <a className="row post-row" href={newsPath(n)} style={order(i)}>
+      {text}
     </a>
   );
 }

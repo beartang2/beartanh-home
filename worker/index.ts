@@ -7,7 +7,6 @@
  * POST /api/news?dry=1    검사·주소 확인까지만 (올리지 않음, 키는 있으면 형식만 확인)
  * DELETE /api/news/<id>   네코가 올린 글 내리기. 다희가 쓴 글은 403
  * /api/admin/*            글쓰기 페이지(/write/)용 — Cloudflare Access로 로그인한 다희만 (worker/access.ts, worker/admin.ts)
- * /api/stats/<id>/view·like  글 조회수·좋아요 — 누구나 (로그인 없음, 같은 사람 중복은 worker/stats.ts가 막음)
  *
  * 보안
  *  - 네코는 NEKO_TOKEN(발행 전용 비밀값)만 가짐. GitHub 토큰은 이 Worker 안에만 (GITHUB_TOKEN, 저장소 쓰기 권한)
@@ -25,10 +24,8 @@ import { fingerprint, parseIdempotencyKey, sha256Hex } from './idempotency';
 import { verifyAccess } from './access';
 import { bodyImageChanges, nekoThumbnail, thumbPath } from './images';
 import { admin } from './admin';
-import { stats } from './stats';
 
 export { NewsGate } from './gate';
-export { NewsStats } from './stats';
 
 /** 글만이면 64KB면 충분하지만, 본문 그림(12장 × 1.5MB, base64)을 같이 받으려고 32MB (2026-12-04) */
 const MAX_BODY_BYTES = 32 * 1024 * 1024;
@@ -148,13 +145,6 @@ export default {
       if (!who.ok) return respond(who.res);
       try {
         return respond(await admin(req, env, url.pathname, who.email));
-      } catch (e) {
-        return respond(failure(e));
-      }
-    }
-    if (url.pathname.startsWith('/api/stats/')) {
-      try {
-        return await stats(req, env, url);
       } catch (e) {
         return respond(failure(e));
       }
