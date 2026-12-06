@@ -7,7 +7,7 @@ import BearToy from '../components/BearToy';
 import { Icon, SectionHead } from '../components/Chrome';
 import Glyph from '../components/Glyph';
 import StackTabs from '../components/StackTabs';
-import { PostCard, PostsEmpty, ProjectRow } from '../components/Tiles';
+import { PostRow, PostsEmpty, ProjectRow } from '../components/Tiles';
 import LogoLoop, { type LogoItem } from '../components/reactbits/LogoLoop/LogoLoop';
 import { projectsNewest } from '../data/projects';
 import { stackAll } from '../data/stack';
@@ -79,10 +79,10 @@ export default function Home() {
           more={posts.length ? { href: '/news/', label: 'View all' } : undefined}
         />
         {posts.length ? (
-          // 폰에서는 찜할까 선반처럼 옆으로 넘김 (.post-grid--shelf)
-          <div className="post-grid post-grid--shelf">
+          // 넓은 화면은 줄 목록, 좁은 화면(폰 세로)은 카드 (styles.css .rows--posts)
+          <div className="rows rows--posts">
             {posts.map((n, i) => (
-              <PostCard key={n.id} n={n} i={i} />
+              <PostRow key={n.id} n={n} i={i} />
             ))}
           </div>
         ) : (

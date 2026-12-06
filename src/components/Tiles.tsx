@@ -65,31 +65,33 @@ export function AuthorLabel({ author }: { author: string }) {
   );
 }
 
-/**
- * 글 카드 — 찜할까 '구매 각' 카드처럼 그림이 위, 글이 아래 (2026-12-06)
- * 썸네일이 없는 글은 옅은 바탕에 아이콘 (유르미 글은 신문, 다희 글은 곰). 글 목록·홈이 같이 씀 (줄 배치는 styles.css .post-grid)
- */
-export function PostCard({ n, headingLevel = 3, i }: { n: NewsMeta; headingLevel?: 2 | 3; i?: number }) {
+export function PostRow({ n, headingLevel = 3, i }: { n: NewsMeta; headingLevel?: 2 | 3; i?: number }) {
   const H = headingLevel === 2 ? 'h2' : 'h3';
-  return (
-    <a className="post-card" href={newsPath(n)} style={order(i)}>
-      <span className="post-cover">
-        {n.thumbnail ? (
-          <img src={asset(n.thumbnail)} alt="" loading="lazy" decoding="async" width={1200} height={630} />
-        ) : (
-          <span className="post-cover-mark">{n.author === AI_AUTHOR ? <Icon.paper /> : <BearMark size={44} />}</span>
-        )}
-      </span>
-      <span className="post-card-body">
-        <span className="post-card-top">
-          <AuthorLabel author={n.author} />
-        </span>
-        <H className="post-card-title">{n.title}</H>
-        <span className="post-card-sum">{n.summary}</span>
-        <time className="post-card-date mono" dateTime={n.date}>
+  const text = (
+    <>
+      <span className="post-meta">
+        <time className="mono" dateTime={n.date}>
           {newsDateTimeLabel(n.date)}
-        </time>
+        </time>{' '}
+        · <AuthorLabel author={n.author} />
       </span>
+      <H className="row-title">{n.title}</H>
+      <span className="row-sub">{n.summary}</span>
+    </>
+  );
+  // 썸네일이 있는 글은 프로젝트 줄처럼 왼쪽에 그림. 좁은 화면에선 카드로 바뀌며 그림이 위로 (styles.css .rows--posts)
+  if (n.thumbnail)
+    return (
+      <a className="row post-row post-row--thumb" href={newsPath(n)} style={order(i)}>
+        <span className="thumb">
+          <img src={asset(n.thumbnail)} alt="" loading="lazy" decoding="async" width={1200} height={630} />
+        </span>
+        <span className="row-main">{text}</span>
+      </a>
+    );
+  return (
+    <a className="row post-row" href={newsPath(n)} style={order(i)}>
+      {text}
     </a>
   );
 }
