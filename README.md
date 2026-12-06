@@ -15,6 +15,9 @@ npm run deploy   # 빌드 후 beartanh.dev에 배포 (처음엔 npx wrangler log
 - 홈 `/` — 게임 개발·AI 소개, 다루는 기술(로고가 흐르는 줄 + 분야별 목록, `src/data/stack.ts`), 최근 프로젝트, 네코의 뉴스
 - 프로젝트 `/projects/`, `/projects/<slug>/` — `src/data/projects.ts` 하나로 관리 (애플 제품 카드처럼 큰 그림 + 왜·어떻게·지금)
 - 뉴스 `/news/`, `/news/<id>/` — `content/news/*.md` (AI 비서 네코가 발행 API로 올림, `docs/neko-news-api.md`)
+- 글 조회수·좋아요 — 서버 `worker/stats.ts`(Durable Object `NewsStats`, `POST /api/stats/<id>/view·like`), 화면 `src/components/ArticleStats.tsx`.
+  같은 사람은 쿠키 `bt_v`(무작위 번호) + 그날의 IP 해시로 한 번만 셈. 숫자는 브라우저에서 불러와서 미리 그린 HTML엔 없음.
+  세는 방식이나 저장하는 값을 바꾸면 개인정보 처리방침(`src/pages/Privacy.tsx`)도 같이 고침
 - 위에 떠 있는 유리 메뉴(홈·프로젝트·뉴스)는 `src/components/Chrome.tsx`, 페이지 구분은 `src/route.ts`
 
 ## 프로젝트 추가

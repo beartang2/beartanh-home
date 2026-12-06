@@ -1,9 +1,12 @@
 import type { NewsGate } from './gate';
+import type { NewsStats } from './stats';
 
 export interface Env {
   ASSETS: Fetcher;
   /** 올리기를 한 줄로 세우고, 멱등 키(Idempotency-Key)와 첫 응답을 하루 동안 보관하는 Durable Object (SQLite) */
   NEWS_GATE: DurableObjectNamespace<NewsGate>;
+  /** 글 조회수·좋아요 (worker/stats.ts) */
+  NEWS_STATS: DurableObjectNamespace<NewsStats>;
   NEKO_TOKEN: string;
   GITHUB_TOKEN: string;
   GITHUB_REPO: string; // "beartang2/beartanh-home"

@@ -79,7 +79,8 @@ export default function Home() {
           more={posts.length ? { href: '/news/', label: 'View all' } : undefined}
         />
         {posts.length ? (
-          <div className="rows">
+          // 넓은 화면은 줄 목록, 좁은 화면(폰 세로)은 카드 (styles.css .rows--posts)
+          <div className="rows rows--posts">
             {posts.map((n, i) => (
               <PostRow key={n.id} n={n} i={i} />
             ))}
