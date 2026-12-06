@@ -3,8 +3,10 @@
  *  - 숫자는 브라우저에서 불러옴: 미리 그린 HTML엔 없고(매번 바뀌는 값이라), 불러온 뒤에 나타남 → 서버·브라우저 첫 화면이 같음
  *  - 불러오지 못하면(개발 서버·미리보기·오류) 조회수와 좋아요 버튼을 아예 숨김
  *  - 같은 사람 중복은 서버가 막음 (쿠키 + IP). 화면은 누르면 바로 바꾸고, 서버 답으로 맞춤
+ *  - 좋아요는 화면 오른쪽 아래에 늘 떠 있는 버튼 (2026-12-06). body에 바로 붙여서(portal) 글 쪽 애니메이션의 transform에 끌려가지 않음
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 type Stats = { views: number; likes: number; liked: boolean };
 type Reply = Partial<Stats> & { ok?: boolean; errors?: string[] };
@@ -46,6 +48,13 @@ export function useArticleStats(id: string | null) {
     };
   }, [base]);
 
+  // 안내 말풍선은 잠깐만
+  useEffect(() => {
+    if (!note) return;
+    const t = setTimeout(() => setNote(null), 4500);
+    return () => clearTimeout(t);
+  }, [note]);
+
   const toggle = useCallback(async () => {
     if (!base || !stats || busy.current) return;
     busy.current = true;
@@ -77,29 +86,30 @@ export function ViewCount({ s }: { s: ArticleStatsState }) {
   );
 }
 
-/** 글 끝의 좋아요 버튼 */
-export function LikeButton({ s }: { s: ArticleStatsState }) {
-  if (!s.stats) return null;
+/** 화면 오른쪽 아래에 떠 있는 좋아요 버튼 (숫자를 불러온 뒤에 나타남) */
+export function LikeFab({ s }: { s: ArticleStatsState }) {
+  if (!s.stats || typeof document === 'undefined') return null;
   const { liked, likes } = s.stats;
-  return (
-    <div className="like-row">
-      <button
-        type="button"
-        className={`btn glass like-btn${liked ? ' is-liked' : ''}${s.pop ? ' is-pop' : ''}`}
-        aria-pressed={liked}
-        onClick={s.toggle}
-      >
-        <svg viewBox="0 0 24 24" width={20} height={20} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" onAnimationEnd={s.endPop}>
-          <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
-        </svg>
-        <span>좋아요</span>
-        <span className="like-n mono">{fmt(likes)}</span>
-      </button>
+  return createPortal(
+    <div className="like-fab">
       {s.note && (
         <p className="like-note" role="status">
           {s.note}
         </p>
       )}
-    </div>
+      <button
+        type="button"
+        className={`glass like-btn${liked ? ' is-liked' : ''}${s.pop ? ' is-pop' : ''}`}
+        aria-pressed={liked}
+        onClick={s.toggle}
+      >
+        <svg viewBox="0 0 24 24" width={22} height={22} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" onAnimationEnd={s.endPop}>
+          <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+        </svg>
+        <span className="sr-only">좋아요</span>
+        <span className="like-n mono">{fmt(likes)}</span>
+      </button>
+    </div>,
+    document.body
   );
 }

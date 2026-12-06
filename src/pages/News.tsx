@@ -13,7 +13,7 @@ import { matches, pass, useListQuery } from '../lib/listQuery';
 import { useOwner, writeHref } from '../lib/owner';
 import { onProseClick } from '../news/prose';
 import { Icon } from '../components/Chrome';
-import { LikeButton, useArticleStats, ViewCount } from '../components/ArticleStats';
+import { LikeFab, useArticleStats, ViewCount } from '../components/ArticleStats';
 
 /** 종류: 다희 글은 Devlog, 유르미(AI 네코) 글은 News */
 const kindOf = (n: NewsMeta) => (n.author === AI_AUTHOR ? 'news' : 'devlog');
@@ -87,7 +87,7 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
   const newer = i > 0 ? newsIndex[i - 1] : undefined;
   const older = i >= 0 ? newsIndex[i + 1] : undefined;
   return (
-    <main className="wrap page page--narrow">
+    <main className="wrap page page--narrow page--article">
       <ArticleTop id={article.id} />
       <article className="article">
         <header>
@@ -135,8 +135,8 @@ export function ArticlePage({ article }: { article: NewsArticle | null }) {
             ))}
           </ul>
         )}
-        <LikeButton s={stats} />
       </article>
+      <LikeFab s={stats} />
       {(newer || older) && (
         <nav className="pager" aria-label="다른 글">
           {older && (
