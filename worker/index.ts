@@ -4,7 +4,7 @@
  * POST /api/news          네코(AI 비서)가 글을 올림 → 검사 → 저장소 content/news/<날짜>-<slug>.md로 커밋
  *                         Idempotency-Key 필수 (재시도해도 글이 두 편 생기지 않게, worker/gate.ts)
  *                         → main에 커밋되면 Workers Builds가 다시 빌드·배포 (보통 1~2분 뒤 /news/<id>/에 보임)
- * POST /api/news?dry=1    검사·하루 한도·주소 확인까지만 (올리지 않음, 키는 있으면 형식만 확인)
+ * POST /api/news?dry=1    검사·주소 확인까지만 (올리지 않음, 키는 있으면 형식만 확인)
  * DELETE /api/news/<id>   네코가 올린 글 내리기. 다희가 쓴 글은 403
  * /api/admin/*            글쓰기 페이지(/write/)용 — Cloudflare Access로 로그인한 다희만 (worker/access.ts, worker/admin.ts)
  *
@@ -12,7 +12,7 @@
  *  - 네코는 NEKO_TOKEN(발행 전용 비밀값)만 가짐. GitHub 토큰은 이 Worker 안에만 (GITHUB_TOKEN, 저장소 쓰기 권한)
  *    → 네코 쪽 값이 새도 할 수 있는 건 '형식에 맞는 글 올리기 / 네코 글 내리기'뿐, 코드·다희 글은 못 건드림
  *  - 글쓴이(author)는 요청에서 받지 않고 서버가 넣음 (NEWS_AUTHOR)
- *  - 글 형식·길이·출처(https)·HTML 태그 금지 검사(src/news/schema.ts), 하루 LIMITS.perDay개까지, 같은 주소 덮어쓰기 금지
+ *  - 글 형식·길이·출처(https)·HTML 태그 금지 검사(src/news/schema.ts), 같은 주소 덮어쓰기 금지 (하루 글 수 제한 없음, 2026-12-06)
  *  - 화면에 그릴 때도 마크다운의 HTML을 끄고 그림 (src/news/load.ts)
  * 비밀값: npx wrangler secret put NEKO_TOKEN / GITHUB_TOKEN (또는 Cloudflare 대시보드 → Workers → beartanh-home → 설정 → 변수 및 비밀)
  */
@@ -97,8 +97,6 @@ async function publish(req: Request, env: Env, dry: boolean): Promise<Response> 
     const id = newsId(date, v.slug ?? autoSlug);
     const files = await listNewsFiles(env);
     if (files.some((f) => f.name === `${id}.md`)) return respond(fail(409, 'duplicate', `이미 있는 주소예요: ${id}`));
-    const today = files.filter((f) => f.name.startsWith(`${date}-`)).length;
-    if (today >= LIMITS.perDay) return respond(fail(429, 'daily_limit', `오늘은 이미 ${today}개를 올렸어요 (하루 ${LIMITS.perDay}개까지)`));
     const thumbnail = thumb.thumb ? thumbPath(id, thumb.thumb) : undefined;
     const file = toNewsFile({ ...v, ...(thumbnail ? { thumbnail } : {}) }, new Date(now).toISOString(), env.NEWS_AUTHOR ?? AI_AUTHOR);
     return respond({

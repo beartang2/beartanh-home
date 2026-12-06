@@ -13,10 +13,10 @@
  *   보관 24시간 (KEEP_MS)
  *
  * Durable Object는 한 번에 한 요청씩 코드를 돌리지만, GitHub에 묻는 동안(await fetch)에는 다음 요청이 끼어들 수 있음
- *   → 키 확인과 '처리 중' 기록은 await 없이 한 번에(SQL은 동기), 실제 올리기는 queue로 한 줄로 세움(하루 한도·주소 겹침을 정확히 세려고)
+ *   → 키 확인과 '처리 중' 기록은 await 없이 한 번에(SQL은 동기), 실제 올리기는 queue로 한 줄로 세움(주소 겹침을 정확히 확인하려고)
  */
 import { DurableObject } from 'cloudflare:workers';
-import { AI_AUTHOR, LIMITS, newsId, kstDate, toNewsFile, type NewsInput } from '../src/news/schema';
+import { AI_AUTHOR, newsId, kstDate, toNewsFile, type NewsInput } from '../src/news/schema';
 import { fail, SITE, type ApiResult, type Env } from './env';
 import { commitFiles, committer, createNewsFile, listNewsFiles, NEWS_DIR, readNewsFile, type FileChange } from './github';
 import { thumbPath, type NekoThumb } from './images';
@@ -54,9 +54,6 @@ async function publishNow(env: Env, input: NewsInput, id: string, publishedAt: s
 
   const files = await listNewsFiles(env);
   if (files.some((f) => f.name === `${id}.md`)) return exists();
-  const date = id.slice(0, 10);
-  const today = files.filter((f) => f.name.startsWith(`${date}-`)).length;
-  if (today >= LIMITS.perDay) return fail(429, 'daily_limit', `오늘은 이미 ${today}개를 올렸어요 (하루 ${LIMITS.perDay}개까지)`);
 
   // 본문 그림·썸네일이 있으면 그림과 글을 커밋 하나로 (Git Data API). 위에서 같은 주소가 없는 걸 봤고 올리기는 줄 세워 하나씩이라 겹치지 않음
   if (uploads.length) {

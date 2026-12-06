@@ -38,8 +38,6 @@ export const LIMITS = {
   sourceTitle: 120,
   slug: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
   slugLen: 60,
-  /** 하루(한국 시간)에 올릴 수 있는 글 수 */
-  perDay: 3,
   /** 썸네일: 저장소 public/news-images/에 있는 그림 (글쓰기 페이지가 1200×630으로 줄여 올림) */
   thumbnail: /^\/news-images\/[a-z0-9-]{1,100}\.(?:webp|png|jpg)$/,
   /**

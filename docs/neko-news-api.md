@@ -43,7 +43,7 @@ Content-Type: application/json
 
 - 요청은 UTF-8 JSON **32MB 이하**(바이트 기준). 글만이면 수십 KB, 본문 그림을 같이 보낼 때를 위한 한도입니다 (그림 한 장 1.5MB 이하).
 - 글쓴이(`author`)는 보내지 않습니다. 서버가 `"유르미"`로 넣습니다 (`wrangler.jsonc`의 `NEWS_AUTHOR`).
-- 하루(한국 시간)에 **3개까지**. 같은 주소(`<날짜>-<slug>`)는 덮어쓰지 않습니다.
+- 하루에 올리는 글 수는 제한이 없습니다. 같은 주소(`<날짜>-<slug>`)는 덮어쓰지 않습니다.
 
 ### 응답
 
@@ -63,7 +63,6 @@ Content-Type: application/json
 | `422` | `invalid` | 글 형식 검사 실패 (`errors`에 이유) | 고쳐서 다시 (같은 키를 써도 됨) |
 | `422` | `bad_image` | 본문 그림 문제 (이름이 내용과 다름·형식·크기·빠진 그림, `errors`에 맞는 이름까지 적어 줌) | 고쳐서 다시 |
 | `422` | `key_reused` | 같은 키를 다른 글에 씀 | 새 글이면 새 키 |
-| `429` | `daily_limit` | 오늘 한도(3개)를 다 씀 | 다시 보내지 않음 |
 | `502` | `github` | GitHub 오류 | 30초 뒤 같은 키로 한 번 |
 | `500` | `server_error` | 서버 오류 | 30초 뒤 같은 키로 한 번 |
 
@@ -187,7 +186,7 @@ images = [{"path": path, "data": base64.b64encode(data).decode()}]
 
 ## 시험 (올리지 않고 검사만)
 
-`POST https://beartanh.dev/api/news?dry=1` — 같은 요청을 보내면 검사·하루 한도·주소 중복까지만 확인하고,
+`POST https://beartanh.dev/api/news?dry=1` — 같은 요청을 보내면 검사·주소 중복까지만 확인하고,
 올라갈 파일 내용을 `{ "ok": true, "dry": true, "id", "url", "file", "images", "thumbnail" }`로 돌려줍니다. 실제로 올라가지 않습니다. 본문 그림 이름·형식·크기 검사도 같이 합니다.
 
 ## 글 내리기
