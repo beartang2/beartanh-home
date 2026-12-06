@@ -79,14 +79,15 @@ export function PostRow({ n, headingLevel = 3, i }: { n: NewsMeta; headingLevel?
       <span className="row-sub">{n.summary}</span>
     </>
   );
-  // 썸네일이 있는 글(다희 글)은 프로젝트 줄처럼 왼쪽에 그림
+  // 썸네일이 있는 글: 넓은 화면은 글 오른쪽, 좁은 화면은 글 위에 화면 폭만큼 (styles.css .post-row--thumb)
+  // 글을 먼저 두어 화면 읽기 프로그램은 제목부터 읽고, 그림 위치는 CSS 순서로만 바꿈
   if (n.thumbnail)
     return (
       <a className="row post-row post-row--thumb" href={newsPath(n)} style={order(i)}>
-        <span className="thumb">
+        <span className="row-main">{text}</span>
+        <span className="thumb post-thumb">
           <img src={asset(n.thumbnail)} alt="" loading="lazy" decoding="async" width={1200} height={630} />
         </span>
-        <span className="row-main">{text}</span>
       </a>
     );
   return (
