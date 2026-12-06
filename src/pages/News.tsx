@@ -5,7 +5,7 @@
  *  - 글 본문 HTML은 빌드 때 마크다운에서 만든 것 (src/news/load.ts, HTML 태그 끔). 글 페이지에만 들어감
  */
 import newsIndex from 'virtual:news-index';
-import { AuthorLabel, PostRow, PostsEmpty } from '../components/Tiles';
+import { AuthorLabel, PostCard, PostsEmpty } from '../components/Tiles';
 import { AI_AUTHOR, asset } from '../data/site';
 import { newsDateTimeLabel, type NewsArticle, type NewsMeta } from '../news/types';
 import { countBy, ListTools, NoMatch, type FilterGroup } from '../components/ListTools';
@@ -53,9 +53,9 @@ export function NewsPage() {
         <>
           <ListTools {...L} groups={groups} placeholder="제목·요약·태그로 찾기" total={newsIndex.length} shown={list.length} unit="글" />
           {list.length ? (
-            <div className="rows">
+            <div className="post-grid">
               {list.map((n, i) => (
-                <PostRow key={n.id} n={n} headingLevel={2} i={i} />
+                <PostCard key={n.id} n={n} headingLevel={2} i={i} />
               ))}
             </div>
           ) : (
