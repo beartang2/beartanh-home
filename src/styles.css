@@ -3017,6 +3017,16 @@ html.menu-open body {
   gap: 0;
 }
 
+/* 글 그림 칸 바탕: 그림을 받는 동안 빈 흰 칸 대신 옅은 하늘색
+   썸네일이 없는 글은 기본 그림(src/components/Tiles.tsx PostRow): 이 바탕에 곰 로고. 다희 글(Devlog)은 베이지 */
+.post-row .thumb {
+  background: var(--sky-soft);
+}
+
+.post-row .thumb--devlog {
+  background: var(--beige);
+}
+
 .article-cover {
   display: block;
   width: 100%;
@@ -3073,6 +3083,10 @@ html.menu-open body {
 
   .rows--posts > .post-row--thumb .row-main {
     padding: 14px 18px 18px;
+  }
+
+  .rows--posts .thumb--default .bear {
+    width: 64px;
   }
 
   .rows--posts .post-meta {
